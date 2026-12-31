@@ -32,7 +32,7 @@ self.fetch = (input, init) => {
 const BITS = '#pragma once\n' + ('algorithm array bitset cassert cctype chrono climits cmath cstdint cstdio cstdlib cstring ' +
   'deque functional iomanip iostream iterator limits list map memory numeric queue random set sstream stack string tuple ' +
   'type_traits unordered_map unordered_set utility vector').split(' ').map(h => `#include <${h}>\n`).join('');
-const FLAGS = ['-O1', '-std=c++17', '-fno-exceptions', '-I.', '-fno-color-diagnostics',
+const FLAGS = ['-O1', '-std=c++17', '-fno-exceptions', '-I.', '-fno-color-diagnostics', '-Wuninitialized', '-Wsometimes-uninitialized', '-Wempty-body',
   '-D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST',
   '-Wl,-z,stack-size=16777216', '-Wl,--stack-first', '-Wl,--max-memory=268435456'];
 const OVERFLOW = ['-fsanitize=signed-integer-overflow,implicit-signed-integer-truncation', '-fsanitize-trap=all'];

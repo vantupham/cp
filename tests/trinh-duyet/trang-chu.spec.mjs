@@ -1,8 +1,10 @@
-import { test, expect, doc, V2 } from './chung.mjs';
+import { test, expect, datTienDo, doc, V2 } from './chung.mjs';
 import { levels } from '../../js/data/levels.js';
 // Phản ví dụ nhỏ nhất của từng màn. Màn mới phải thêm vào đây.
 const PHA = {
   'so-lon-nhat': { a: '-5' },
+  'dem-so-le': { a: '-7' },
+  'so-lon-nhi': { a: '5 3' },
   'trung-binh': { a: '1000000000 1000000000 1000000000' },
   'bat-tay': { n: '46342' },
   'doi-tien': { c: '1 3 4', s: '6' },
@@ -15,7 +17,8 @@ test('bẻ hết các màn, sổ dấu hiệu đầy dần', async ({ page }) =>
   const kq = page.locator('#stage .result');
   for (const [i, l] of levels.entries()) {
     expect(PHA[l.id], `thiếu phản ví dụ cho màn ${l.id}`).toBeTruthy();
-    await page.getByRole('button', { name: `Màn ${i + 1}. ${l.title}` }).click();
+    await page.goto('index.html?man=' + l.id);
+    await expect(page.locator('.tab[aria-pressed=true]')).toContainText(`Màn ${i + 1}. ${l.title}`);
     await page.getByRole('button', { name: 'Chạy thử' }).click();
     await expect(kq).toContainText('Code vẫn đúng ở đây.'); // input mặc định không làm lộ lỗi
     for (const [k, v] of Object.entries(PHA[l.id])) await page.locator(`#${l.id}-${k}`).fill(v);
@@ -27,7 +30,7 @@ test('bẻ hết các màn, sổ dấu hiệu đầy dần', async ({ page }) =>
   }
   expect(Object.keys((await doc(page, V2)).broken)).toEqual(levels.map(l => l.id));
   await page.getByRole('link', { name: 'Giải trọn một bài thi' }).click();
-  await expect(page.locator('h1')).toHaveText('Tổng tiền đơn hàng');
+  await expect(page.locator('h1')).toHaveText('Đợt nóng dài nhất');
 });
 
 test('nhập sai thì báo lỗi, không tính là bẻ được', async ({ page }) => {
@@ -56,4 +59,20 @@ test('375 px: kết quả dài không bị cắt', async ({ page }) => {
       expect(rong).toBeLessThanOrEqual(khung.x + khung.width);
     }
   }
+});
+
+test('trang chủ chỉ hiện 3 màn, ưu tiên màn chưa bẻ', async ({ page }) => {
+  const da = (...ids) => ({ [V2]: { broken: Object.fromEntries(ids.map(id => [id, { size: 1, sign: 'x', title: id }])), lessons: {} } });
+  const ten = i => new RegExp(`^Màn ${i + 1}\\. ${levels[i].title}`), tab = page.locator('.tab');
+  await page.goto('./'); await expect(tab).toHaveText([ten(0), ten(1), ten(2)]);
+  await datTienDo(page, da(levels[0].id, levels[2].id)); await page.goto('./'); await expect(tab).toHaveText([ten(1), ten(3), ten(4)]);
+  await page.goto('index.html?man=' + levels[2].id); await expect(tab).toHaveText([ten(2), ten(3), ten(4)]); await expect(page.locator('.tab[aria-pressed=true]')).toHaveText(ten(2));
+
+  // Bẻ xong thì sang màn chưa bẻ kế tiếp, vòng lại từ đầu nếu cần
+  await datTienDo(page, da(...levels.slice(2).map(l => l.id))); const cuoi = levels.length - 1;
+  await page.goto('index.html?man=' + levels[cuoi].id);
+  for (const [k, v] of Object.entries(PHA[levels[cuoi].id])) await page.locator(`#${levels[cuoi].id}-${k}`).fill(v);
+  await page.getByRole('button', { name: 'Chạy thử' }).click(); await page.getByRole('button', { name: 'Sang màn 1' }).click();
+  await expect(page.locator('.tab[aria-pressed=true]')).toHaveText(ten(0));
+  await page.getByRole('link', { name: `Xem tất cả ${levels.length} màn` }).click(); await expect(page.locator('h1')).toHaveText('Danh sách bài');
 });

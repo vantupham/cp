@@ -50,7 +50,7 @@ test('đi hết 5 cửa rồi tải lại', async ({ page }) => {
   await expect(c5).toContainText('Viết ít nhất một câu ngắn');
   await page.locator('#note').fill('Đếm đoạn có tổng cố định'); await c5.getByRole('button', { name: 'Ghi vào sổ' }).click();
   await expect(c5).toContainText('Đã ghi vào sổ.');
-  await expect(c5.getByRole('link', { name: 'Bài tiếp theo: Tổng tiền đơn hàng' })).toHaveAttribute('href', 'bai-hoc.html?id=tong-tien');
+  await expect(c5.getByRole('link', { name: 'Bài tiếp theo: Đợt nóng dài nhất' })).toHaveAttribute('href', 'bai-hoc.html?id=dot-nong');
 
   await page.reload();
   await expect(soan).toContainText('cnt[0] = 1');

@@ -1,7 +1,7 @@
 import { h } from '../dom.js';
 
 /** Học sinh tự tính rồi điền. rows: [{label, answer, hint}]. Gọi done() khi đúng hết. */
-export function fillIn(box, { intro, rows, end }, done) {
+export function fillIn(box, { intro, rows, end }, done = () => {}) {
   const say = h('div', { 'aria-live': 'polite' });
   const inputs = rows.map((r, i) => h('input', { type: 'text', inputmode: 'numeric', autocomplete: 'off', id: `dien-${i + 1}` }));
   const check = e => {

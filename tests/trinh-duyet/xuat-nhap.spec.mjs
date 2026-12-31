@@ -38,7 +38,7 @@ test('xuất ở máy cũ, nhập ở trình duyệt trống khác', async ({ pa
   const { rev, ...v2 } = await doc(moi, V2); expect(v2).toEqual(MAY_CU);
   await expect(moi.locator('#book')).toContainText('Dấu hiệu máy cũ');
   await expect(moi.locator('#book')).toContainText('ghi chú máy cũ');
-  await expect(moi.locator('.tab').first()).toContainText('đã bẻ');
+  await expect(moi.locator('.tab').first()).toContainText('Màn 2.'); // màn 1 đã bẻ nên nhường chỗ
   await moi.getByRole('link', { name: 'Làm tiếp từ cửa 4' }).click();
   await expect(moi.locator('#cua-4 .cm-content')).toContainText('// code máy cũ ≤ ế');
   await expect(moi.locator('.gate.locked')).toHaveCount(1);
@@ -135,8 +135,7 @@ test('hai tab: nhập ở trang chủ, tab bài học không ghi đè', async ({
 
   // Chiều ngược lại: trang chủ thấy ghi chú mới mà không cần tải lại, và không ghi đè code
   await hoc.getByRole('button', { name: 'Gợi ý' }).first().click(); // tab bài học không bị tải lại khi chỉ gõ code
-  await page.getByRole('button', { name: /Đổi tiền/ }).click();
-  await page.locator('#doi-tien-c').fill('1 3 4'); await page.locator('#doi-tien-s').fill('6'); await page.getByRole('button', { name: 'Chạy thử' }).click();
+  await page.locator('#dem-so-le-a').fill('-7'); await page.getByRole('button', { name: 'Chạy thử' }).click();
   const v3 = await doc(page, V2); expect(v3.lessons[BAI].code).toContain('// gõ thêm'); expect(Object.keys(v3.broken)).toHaveLength(2);
   await expect(hoc.locator('#cua-4 .hints li')).toHaveCount(1);
 

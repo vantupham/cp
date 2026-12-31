@@ -48,6 +48,57 @@ cout << best;`,
     sign: 'Thấy biến "lớn nhất" khởi tạo bằng 0, thử ngay một dãy toàn số âm.'
   },
   {
+    id: 'dem-so-le', stage: 0, title: 'Đếm số lẻ', tag: 'C++ tối thiểu',
+    task: 'Cho một dãy số nguyên. Đếm xem có bao nhiêu số lẻ.',
+    rules: '1 đến 10 số, mỗi số từ −100 đến 100',
+    fields: [{ key: 'a', label: 'Dãy số của bạn', value: '3 8 5' }],
+    parse: f => { const a = list(f.a, { max: 10, lo: -100, hi: 100 }); return typeof a === 'string' ? { error: a } : { a }; },
+    wrong: ({ a }) => a.filter(x => x % 2 === 1).length,
+    right: ({ a }) => a.filter(x => x % 2 !== 0).length,
+    stdin: ({ a }) => `${a.length}\n${a.join(' ')}\n`,
+    size: ({ a }) => a.length, unit: 'số', par: 1,
+    cpp: `int n;
+cin >> n;
+int dem = 0;
+for (int i = 0; i < n; i++) {
+    int x;
+    cin >> x;
+    if (x % 2 == 1) dem++;
+}
+cout << dem;`,
+    hints: ['Trong Python, điều kiện này đúng với mọi số lẻ. C++ thì chưa chắc.', 'Phép % của C++ cho kết quả cùng dấu với số bị chia.', 'Thử một số lẻ nhỏ hơn 0.'],
+    why: 'Trong C++, −7 % 2 bằng −1, không phải 1 như Python. Số lẻ âm không thỏa điều kiện x % 2 == 1 nên bị bỏ qua.',
+    fix: 'Viết x % 2 != 0. Điều kiện này đúng với cả số âm.',
+    sign: 'Dùng % với số có thể âm: C++ cho kết quả âm, khác Python.'
+  },
+  {
+    id: 'so-lon-nhi', stage: 0, title: 'Số lớn nhì', tag: 'C++ tối thiểu',
+    task: 'Xếp dãy số từ lớn đến bé rồi in ra số đứng thứ hai. Nếu có hai số cùng lớn nhất thì đáp án chính là số đó.',
+    rules: '2 đến 10 số, mỗi số từ −100 đến 100',
+    fields: [{ key: 'a', label: 'Dãy số của bạn', value: '3 5 8' }],
+    parse: f => { const a = list(f.a, { min: 2, max: 10, lo: -100, hi: 100 }); return typeof a === 'string' ? { error: a } : { a }; },
+    wrong: ({ a }) => { let nhat = -1000, nhi = -1000; for (const x of a) if (x > nhat) { nhi = nhat; nhat = x; } return nhi; },
+    right: ({ a }) => [...a].sort((x, y) => y - x)[1],
+    stdin: ({ a }) => `${a.length}\n${a.join(' ')}\n`,
+    size: ({ a }) => a.length, unit: 'số', par: 2,
+    cpp: `int n;
+cin >> n;
+int nhat = -1000, nhi = -1000;
+for (int i = 0; i < n; i++) {
+    int x;
+    cin >> x;
+    if (x > nhat) {
+        nhi = nhat;
+        nhat = x;
+    }
+}
+cout << nhi;`,
+    hints: ['nhi chỉ thay đổi khi nào?', 'Một số nhỏ hơn nhat nhưng lớn hơn nhi thì code làm gì với nó?', 'Đặt số lớn nhất ở ngay đầu dãy.'],
+    why: 'Code chỉ xét các số lớn hơn nhat. Số đứng sau số lớn nhất không bao giờ được so với nhi.',
+    fix: 'Thêm nhánh: else if (x > nhi) nhi = x.',
+    sign: 'Giữ hai kỷ lục cùng lúc: thử dãy giảm dần và dãy có số bằng nhau.'
+  },
+  {
     id: 'trung-binh', stage: 0, title: 'Trung bình cộng', tag: 'Tràn số',
     task: 'Cho một dãy số nguyên không âm. In ra trung bình cộng, bỏ phần lẻ.',
     rules: '1 đến 10 số, mỗi số từ 0 đến 1.000.000.000, viết liền không dấu chấm',

@@ -85,6 +85,7 @@ export const lesson = {
     makeTests, subtasks, sample: { stdin: '3\n2 5\n3 4\n1 10\n', want: '32' }, starter, solution,
     size: t => t.v.length,
     describe: t => t.v.length <= 3 ? `Các đơn ${t.v.map(([a, b]) => `${fmt(a)} × ${fmt(b)}`).join(', ')}` : `${fmt(t.v.length)} đơn, đơn đầu ${fmt(t.v[0][0])} × ${fmt(t.v[0][1])}`,
+    revisit: { score: 70, gate: 3, text: 'Xem lại cửa 3: ép kiểu ở đâu' },
     overflowHint: 'Có một phép tính vượt quá sức chứa của kiểu int. Xem cả biến chứa tổng lẫn phép nhân: hai số int nhân nhau cho ra int.'
   },
   understand: {

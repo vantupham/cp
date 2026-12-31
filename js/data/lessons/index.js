@@ -1,8 +1,14 @@
 // Danh sách bài học. Chỉ id có ở đây mới mở được bằng bai-hoc.html?id=...
 // stage: chặng trong js/data/stages.js. Trong một chặng, bài đứng trước ở đây hiện trước.
 // kind: 'practice' là bài luyện, chỉ có câu đoán trước và phần viết code. Bỏ trống là bài học 5 cửa.
+const cpp = id => () => import('./luyen-cpp.js').then(m => ({ lesson: m.practices[id] }));
 const tranSo = id => () => import('./luyen-tran-so.js').then(m => ({ lesson: m.practices[id] }));
 export const lessons = [
+  { id: 'dot-nong', title: 'Đợt nóng dài nhất', stage: 0, summary: 'Biến, if, vòng lặp và vector trong C++, qua một bài đếm ngày nóng liên tiếp.', load: () => import('./dot-nong.js') },
+  { id: 'nam-nhuan', title: 'Năm nhuận', stage: 0, kind: 'practice', summary: 'Một câu if với ba điều kiện và một ngoại lệ.', load: cpp('nam-nhuan') },
+  { id: 'tong-chu-so', title: 'Tổng các chữ số', stage: 0, kind: 'practice', summary: 'Tự đọc input, rồi tách từng chữ số bằng vòng lặp while.', load: cpp('tong-chu-so') },
+  { id: 'day-doi-xung', title: 'Dãy đối xứng', stage: 0, kind: 'practice', summary: 'Chỉ số của vector, và chỗ khác với Python.', load: cpp('day-doi-xung') },
+  { id: 'cap-tong-s', title: 'Đếm cặp có tổng S', stage: 0, kind: 'practice', summary: 'Hai vòng lặp lồng nhau, không đếm trùng.', load: cpp('cap-tong-s') },
   { id: 'tong-tien', title: 'Tổng tiền đơn hàng', stage: 0, summary: 'Tính tổng tiền của 1.000 đơn hàng. Công thức rất dễ, nhưng code dễ cho ra số sai.', load: () => import('./tong-tien.js') },
   { id: 'doi-mili-giay', title: 'Đổi ngày ra mili giây', stage: 0, kind: 'practice', summary: 'Một dãy phép nhân ngắn. Thứ tự các thừa số quyết định đúng hay sai.', load: tranSo('doi-mili-giay') },
   { id: 'dem-cap', title: 'Đếm cặp bằng nhau', stage: 0, kind: 'practice', summary: 'Dữ liệu toàn số nhỏ, nhưng đáp án thì không.', load: tranSo('dem-cap') },

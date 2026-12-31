@@ -25,14 +25,14 @@ Trang web tĩnh giúp học sinh THPT Việt Nam làm quen và luyện lập tr�
 
 | Phần | Nội dung | Trạng thái |
 |---|---|---|
-| Trang chủ | 5 màn Bẻ Code, giới thiệu 5 cửa, sổ dấu hiệu | Xong |
+| Trang chủ | 7 màn Bẻ Code (hiện 3 màn một lúc), giới thiệu 5 cửa, sổ dấu hiệu | Xong |
 | Bài mẫu | "Đoạn con có tổng K", đủ 5 cửa | Xong |
 | Chạy C++ | Clang trong trình duyệt, chấm theo subtask | Xong |
 | Chẩn đoán lỗi | Quá giờ, tràn số, lỗi chạy, lỗi cú pháp bằng tiếng Việt | Xong |
 | Hồ sơ tư duy, thử thách mỗi ngày | | Chưa làm |
 | Xuất/nhập tiến độ | Tải file JSON, nhập ở máy khác, hoàn tác | Xong |
 | Danh sách bài | Theo chặng, có trạng thái và bài nên làm tiếp | Xong |
-| Nội dung chặng 0 đến 7 | Xong chủ đề tràn số (chặng 0). Có sẵn 1 bài học ở chặng 2, 2 màn Bẻ Code ở chặng 4 | Đang làm |
+| Nội dung chặng 0 đến 7 | Xong chủ đề C++ tối thiểu và tràn số (chặng 0). Có sẵn 1 bài học ở chặng 2, 2 màn Bẻ Code ở chặng 4 | Đang làm |
 
 **5 cửa:** Hiểu đề, Đọc giới hạn, Chọn hướng, Viết code, Nhìn lại. Cửa sau mở khi qua cửa trước. Nút ở cửa 4 đang khóa cho phép vào thẳng phần viết code.
 
@@ -50,7 +50,8 @@ js/home.js               Trang chủ: tab các màn, sổ dấu hiệu
 js/lesson.js             Khung bài học: gate1() đến gate5(); khung bài luyện: step1(), step2()
 js/judge.js              Ô viết code, chạy thử, chấm điểm, chẩn đoán
 js/card.js               Hiện thẻ ghi nhớ
-js/widgets/              Phần tương tác: pick-segments, race, prefix-scope, fill-in, int-ruler, cast-steps
+js/reference.js          Bảng đối chiếu Python và C++
+js/widgets/              Phần tương tác: pick-segments, race, prefix-scope, fill-in, int-ruler, cast-steps, pick-run, trace (chạy từng dòng, dùng được cho mọi bài duyệt một dãy)
 js/list.js               Danh sách bài
 js/next.js               Bài nên làm tiếp, chữ trạng thái; dùng chung cho 3 trang
 js/break.js              Trò Bẻ Code, dùng chung cho mọi màn
@@ -60,6 +61,7 @@ js/backup.js             Tạo và kiểm tra file tiến độ khi xuất, nh�
 js/dom.js                h() tạo phần tử, codeBlock() tô màu code tĩnh, fmt(), calm()
 js/data/levels.js        Dữ liệu các màn Bẻ Code
 js/data/cards.js         Thẻ ghi nhớ, mỗi chủ đề một thẻ
+js/data/practice.js      Khung code và hàm sinh test dùng chung cho bài luyện
 js/data/random.js        Số ngẫu nhiên có hạt giống để sinh test
 js/data/stages.js        8 chặng: id, title, topics
 js/data/input.js         nums(), list(): đọc dãy số học sinh nhập
@@ -100,6 +102,7 @@ Mở thẳng `index.html` bằng cách bấm đúp sẽ không chạy, vì trìn
 - Mỗi test chạy trong một worker mới. Quá 3 giây thì luồng chính tắt worker, nên lặp vô hạn không làm treo trang.
 - Mỗi test cũng biên dịch lại module WebAssembly từ `wasm`. Đừng dùng chung một module cho nhiều test: WebKit có lúc chạy chậm hơn khoảng 10 lần, làm code đúng bị báo quá giờ.
 - Không dùng `SharedArrayBuffer`, vì GitHub Pages không cho đặt header COOP/COEP.
+- Cảnh báo của trình biên dịch chỉ hiện khi có lời dịch trong `WARNINGS` (`js/runner.js`). So sánh nối tiếp kiểu `1 < x < 5` là lỗi biên dịch ở bản Clang này.
 - `cin` đọc số quá lớn vào `int` thì ra 2147483647 và bản dò không thấy. Khi test sai có số vượt `int`, trang nhắc kiểm tra biến đọc input.
 - Khi một test ra kết quả sai, trang biên dịch lại với chế độ dò tràn số. Nếu bản đó dừng giữa chừng, trang báo "Tràn số". Code cố ý để tràn `int` có dấu, ví dụ hash, có thể bị báo nhầm.
 
@@ -151,7 +154,7 @@ Input mặc định phải làm code sai chạy **đúng**, để học sinh th�
 |---|---|
 | `id`, `title` | Phải khớp với `index.js` |
 | `statement` | Đề bài dạng HTML |
-| `problem` | `makeTests()`, `subtasks`, `sample`, `starter`, `solution`; `describe(t)` mô tả test khi báo sai. Tùy chọn: `size(t)` là n của test, `slowHint`, `overflowHint`, và `ok(t)` trong mỗi subtask để kiểm tra ràng buộc |
+| `problem` | `makeTests()`, `subtasks`, `sample`, `starter`, `solution`; `describe(t)` mô tả test khi báo sai. Tùy chọn: `size(t)` là n của test, `slowHint`, `overflowHint`, `selfRead` khi học sinh tự đọc input, `revisit: { score, gate, text }` để hiện nút xem lại một cửa khi được đúng số điểm đó, và `ok(t)` trong mỗi subtask để kiểm tra ràng buộc |
 | `understand` | Cửa 1: `widget`, `params`, `after` (lời kết) |
 | `limits` | Cửa 2: `intro`, `widget`, `params`, `questions` |
 | `approach` | Cửa 3: `question`, `why`, `widget`, `params` |
@@ -162,7 +165,7 @@ Câu hỏi có dạng `{ q, options: [[nhãn, đúng?, giải thích], ...] }`. 
 
 ### Một bài luyện
 
-Trong `index.js` có `kind: 'practice'`. Dữ liệu gồm `id`, `title`, `statement`, `problem`, `tips` như bài học, thêm `predict` (câu đoán trước, dạng `{ q, options }`) và `after` (lời kết khi được 100 điểm). Các bài luyện của một chủ đề nằm chung một file, ví dụ `luyen-tran-so.js`. Tiến độ dùng chung cấu trúc với bài học: `gate` 1 hoặc 2, `done` khi được 100 điểm.
+Trong `index.js` có `kind: 'practice'`. Dữ liệu gồm `id`, `title`, `statement`, `problem`, `tips` như bài học, thêm `predict` (câu đoán trước, dạng `{ q, options }`) và `after` (lời kết khi được 100 điểm). Các bài luyện của một chủ đề nằm chung một file, ví dụ `luyen-tran-so.js`. Thêm `reference: 'python'` (cả ở bài học) để hiện bảng đối chiếu Python và C++. Tiến độ dùng chung cấu trúc với bài học: `gate` 1 hoặc 2, `done` khi được 100 điểm.
 
 ### Thẻ ghi nhớ (`js/data/cards.js`)
 
@@ -221,7 +224,7 @@ Máy không có `bits/stdc++.h` (macOS) thì script tự tạo bản thay thế 
 Bảng này được kiểm tra tự động trong `tests/trinh-duyet/cham-bai.spec.mjs`, đạt trên Chromium, WebKit và Firefox của Playwright. **Chưa thử:** Safari thật, điện thoại thật, GitHub Pages thật.
 
 **Kiểm tra trình duyệt** (`tests/trinh-duyet/`):
-- `cham-bai`: bảng trên. `bai-hoc`: đi hết 5 cửa, `id` sai, link cũ. `tien-do`: chuyển v1 sang v2, dữ liệu hỏng, xóa tiến độ. `trang-chu`: bẻ mọi màn. `xuat-nhap`: xuất, nhập, file hỏng, hoàn tác, hai tab. `danh-sach`: chặng, trạng thái, bài tiếp theo (dùng danh sách giả nhiều bài). `tran-so`, `luyen-tap`: bài học, bài luyện và thẻ ghi nhớ của chủ đề tràn số. Cách viết sai của bài luyện chỉ chạy trên Chromium, vì điểm không phụ thuộc trình duyệt.
+- `cham-bai`: bảng trên. `bai-hoc`: đi hết 5 cửa, `id` sai, link cũ. `tien-do`: chuyển v1 sang v2, dữ liệu hỏng, xóa tiến độ. `trang-chu`: bẻ mọi màn. `xuat-nhap`: xuất, nhập, file hỏng, hoàn tác, hai tab. `danh-sach`: chặng, trạng thái, bài tiếp theo (dùng danh sách giả nhiều bài). `tran-so`, `luyen-tap`: bài học, bài luyện và thẻ ghi nhớ của chủ đề tràn số, và bài luyện của mọi chủ đề. `cpp-toi-thieu`: bài "Đợt nóng dài nhất". `canh-bao`: cảnh báo cho người mới. Cách viết sai của bài luyện chỉ chạy trên Chromium, vì điểm không phụ thuộc trình duyệt.
 - Test nào cũng hỏng nếu trang có lỗi JavaScript, thiếu file, hoặc gọi ra ngoài.
 - Màn Bẻ Code mới cần thêm phản ví dụ nhỏ nhất vào `PHA` trong `trang-chu.spec.mjs`.
 - Chạy 3 luồng và không tự chạy lại. Máy đang bận có thể gây quá giờ giả.
@@ -259,12 +262,13 @@ Mỗi chủ đề gồm 1 bài học tương tác, 4 bài luyện, 2 màn Bẻ C
 | 2. Dãy số | Sắp xếp, tổng tiền tố, hai con trỏ | Bẻ 3 lời giải sai |
 
 - [ ] **B1.** Nội dung chặng 0, 1, 2. Làm từng chủ đề một, duyệt nội dung rồi mới sang chủ đề sau.
-  - [ ] Chặng 0: C++ tối thiểu; vào/ra
+  - [x] Chặng 0: C++ tối thiểu (học sinh đã biết Python cơ bản)
+  - [ ] Chặng 0: vào/ra
   - [x] Chặng 0: tràn số
   - [ ] Chặng 1: độ phức tạp; vét cạn
   - [ ] Chặng 2: sắp xếp; tổng tiền tố (đã có 1 bài học); hai con trỏ
   - [ ] Thử thách cuối mỗi chặng
-  - [ ] Trang chủ chỉ hiện vài màn khi số màn tăng thêm
+  - [x] Trang chủ chỉ hiện 3 màn, ưu tiên màn chưa bẻ
 - [ ] **B2. Hồ sơ tư duy:** 6 kỹ năng là đọc đề, ước lượng, chọn thuật toán, cài đặt, trường hợp biên, gỡ lỗi. Gắn mỗi câu hỏi với một kỹ năng, tính theo số lần đúng ngay lần đầu, gợi ý bài theo kỹ năng yếu nhất. Chưa đủ dữ liệu thì nói rõ, không vẽ điểm giả.
 - [ ] **B3. Thử thách mỗi ngày:** một câu 5 phút, chọn theo ngày nên cả lớp gặp cùng một câu. Nghỉ một ngày không mất hết chuỗi.
 

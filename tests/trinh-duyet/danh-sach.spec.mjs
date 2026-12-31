@@ -16,7 +16,7 @@ test('máy mới: chia chặng, trạng thái, bài nên làm', async ({ page })
   await page.getByRole('navigation').getByRole('link', { name: 'Bài học' }).click();
   await expect(page).toHaveTitle('Danh sách bài | Nghĩ Rồi Code');
   await expect(page.locator('nav a[aria-current=page]')).toHaveText('Bài học');
-  await expect(page.locator('#next h2')).toHaveText('Nên làm tiếp: Tổng tiền đơn hàng');
+  await expect(page.locator('#next h2')).toHaveText('Nên làm tiếp: Đợt nóng dài nhất');
   await expect(page.locator('#next .btn')).toHaveText('Vào bài học');
   await expect(page.locator('.items li')).toHaveCount(lessons.length + levels.length);
   await expect(muc(page, 'Đoạn con có tổng K').locator('.status')).toHaveText('Chưa học');
@@ -24,7 +24,7 @@ test('máy mới: chia chặng, trạng thái, bài nên làm', async ({ page })
   await expect(page.locator('.soon')).toContainText('chặng 1 (Đo lường)');
   await expect(page.locator('#chang-1')).toHaveCount(0);
   await page.locator('#next .btn').click();
-  await expect(page.locator('h1')).toHaveText('Tổng tiền đơn hàng');
+  await expect(page.locator('h1')).toHaveText('Đợt nóng dài nhất');
 });
 
 test('tiến độ v1: đang học dở', async ({ page }) => {

@@ -8,11 +8,14 @@ import * as store from './store.js';
 import * as backup from './backup.js';
 
 const $ = id => document.getElementById(id), tabs = $('tabs'), stage = $('stage'), book = $('book');
-let cur = 0;
+let cur = 0, shown = []; // shown: các màn hiện ở trang chủ, phần còn lại nằm ở danh sách
+const SHOW = 3, broken = i => !!store.get().broken[levels[i].id];
+/** Các màn khác i theo thứ tự nên làm: chưa bẻ trước, tính từ sau i rồi vòng lại. */
+const others = i => levels.map((_, k) => (i + 1 + k) % levels.length).filter(k => k !== i).sort((a, b) => broken(a) - broken(b));
 
 function drawTabs() {
-  tabs.replaceChildren(...levels.map((l, i) => h('button', { type: 'button', class: 'tab', 'aria-pressed': String(i === cur), onclick: () => open(i) },
-    `Màn ${i + 1}. ${l.title}`, store.get().broken[l.id] ? h('span', { class: 'done' }, ' đã bẻ') : '')));
+  tabs.replaceChildren(...shown.map(i => [i, levels[i]]).map(([i, l]) => h('button', { type: 'button', class: 'tab', 'aria-pressed': String(i === cur), onclick: () => open(i) },
+    `Màn ${i + 1}. ${l.title}`, store.get().broken[l.id] ? h('span', { class: 'done' }, ' đã bẻ') : '')), h('a', { class: 'tab-all', href: 'danh-sach.html' }, `Xem tất cả ${levels.length} màn`));
 }
 function drawBook() {
   const s = store.get(), items = Object.values(s.broken).map(b => h('li', {}, h('p', { class: 'sign' }, b.sign), h('p', { class: 'from' }, `Từ màn "${b.title}"`)));
@@ -31,16 +34,21 @@ function drawLink() {
   $('lesson-summary').textContent = (l.kind === 'practice' ? `Bài luyện "${l.title}". ` : '') + l.summary;
 }
 function open(i, focus) {
+  if (!shown.includes(i)) shown = [i, ...others(i)].slice(0, SHOW).sort((a, b) => a - b);
   cur = i; drawTabs();
   mountBreak(stage, levels[i], {
     onBroken: () => { drawTabs(); drawBook(); },
-    next: () => i + 1 < levels.length
-      ? h('button', { type: 'button', class: 'second', onclick: () => open(i + 1, true) }, `Sang màn ${i + 2}`)
-      : h('a', { class: 'btn second', href: lessonUrl((nextLesson() || lessons[0]).id) }, 'Giải trọn một bài thi')
+    next: () => {
+      const k = others(i)[0];
+      return k !== undefined && !broken(k)
+        ? h('button', { type: 'button', class: 'second', onclick: () => open(k, true) }, `Sang màn ${k + 1}`)
+        : h('a', { class: 'btn second', href: lessonUrl((nextLesson() || lessons[0]).id) }, 'Giải trọn một bài thi');
+    }
   });
   if (focus) { $('play').scrollIntoView(); stage.querySelector('input,textarea').focus({ preventScroll: true }); }
 }
 function drawAll(id) {
+  shown = [];
   const asked = levels.findIndex(l => l.id === id), first = levels.findIndex(l => !store.get().broken[l.id]);
   open(Math.max(0, asked < 0 ? first : asked)); drawBook(); drawLink();
 }

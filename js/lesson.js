@@ -4,6 +4,7 @@ import { mountBreak } from './break.js';
 import { lessons, lessonUrl } from './data/lessons/index.js';
 import { nextLesson } from './next.js';
 import { cardOf } from './card.js';
+import { pythonTable } from './reference.js';
 import { mountJudge } from './judge.js';
 
 // Khung 5 cửa của bài học và khung 2 bước của bài luyện. Nội dung nằm ở js/data/lessons/<id>.js.
@@ -78,9 +79,10 @@ function gate3(box) {
   if (progressOf().gate > 3) reveal();
 }
 
+const extra = () => (lesson.reference === 'python' ? pythonTable() : null);
 // Cửa 4: viết và chấm C++
 function gate4(box) {
-  const foot = mountJudge(box, { problem: lesson.problem, tips: lesson.tips, code: progressOf().code, save: code => save({ code }), onFull: foot => pass(3, foot) });
+  const foot = mountJudge(box, { problem: lesson.problem, tips: lesson.tips, extra: extra(), goTo: go, code: progressOf().code, save: code => save({ code }), onFull: foot => pass(3, foot) });
   if (progressOf().gate > 4) pass(3, foot);
 }
 
@@ -113,7 +115,7 @@ function step1(box) {
 }
 function step2(box) {
   const finish = foot => { if (!foot.querySelector('.after')) foot.append(h('div', { class: 'after' }, h('p', {}, lesson.after), h('div', { class: 'row' }, nextButton(), h('a', { class: 'btn second', href: 'danh-sach.html' }, 'Danh sách bài')))); };
-  const foot = mountJudge(box, { problem: lesson.problem, tips: lesson.tips, code: progressOf().code, save: code => save({ code }), onFull: foot => { save({ done: true }); finish(foot); } });
+  const foot = mountJudge(box, { problem: lesson.problem, tips: lesson.tips, extra: extra(), goTo: go, code: progressOf().code, save: code => save({ code }), onFull: foot => { save({ done: true }); finish(foot); } });
   if (progressOf().done) finish(foot);
 }
 

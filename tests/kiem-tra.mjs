@@ -25,6 +25,9 @@ const gen = {
   'doi-tien': () => ({ c: [...new Set([1, ...arr(R(0, 5), 1, 50)])], S: R(1, 200) }),
   // Một phần ba là hai hoạt động nối nhau và một cái ngắn đè lên chỗ nối, vì sinh ngẫu nhiên hiếm khi gặp phản ví dụ nhỏ nhất.
   'chon-hoat-dong': () => R(0, 2) === 0 ? (m => ({ v: [[m - R(1, 4), m], [m, m + R(1, 4)], [m - 1, m + 1]] }))(R(4, 20)) : ({ v: Array.from({ length: R(1, 8) }, () => { const s = R(0, 23); return [s, R(s + 1, Math.min(24, s + 8))]; }) }),
+  'dem-so-le': () => ({ a: arr(R(1, 10), R(0, 1) ? -100 : 0, 100) }),
+  'so-lon-nhi': () => ({ a: arr(R(2, 10), -100, R(-90, 100)) }),
+  'quen-cuoi-day': () => ({ a: arr(R(1, 10), 30, 40) }),
   'trung-binh': () => ({ a: arr(R(1, 10), R(0, 1) ? 0 : 5e8, R(0, 1) ? 1e9 : 6e8) }),
   // Một nửa nằm sát ngưỡng, để tìm được đúng n nhỏ nhất.
   'bat-tay': () => ({ n: R(0, 1) ? R(1, 60000) : R(46330, 46350) }),
@@ -32,6 +35,9 @@ const gen = {
   'thieu-so-0': () => ({ a: arr(R(1, 8), -4, 4), K: R(-5, 5) })
 };
 const brute = {
+  'dem-so-le': ({ a }) => a.filter(x => [1, 3, 5, 7, 9].includes(Math.abs(x) - 10 * Math.floor(Math.abs(x) / 10))).length,
+  'so-lon-nhi': ({ a }) => { const m = Math.max(...a), b = [...a]; b.splice(b.indexOf(m), 1); return Math.max(...b); },
+  'quen-cuoi-day': ({ a }) => dotNong(a),
   'trung-binh': ({ a }) => Number(a.reduce((s, x) => s + BigInt(x), 0n) / BigInt(a.length)),
   'bat-tay': ({ n }) => { let r = 0; for (let i = 1; i < n; i++) r += i; return r; },
   'quen-ep-kieu': ({ v }) => Number(v.reduce((s, [a, b]) => s + BigInt(a) * BigInt(b), 0n)),
@@ -47,7 +53,14 @@ const slow = (a, K) => { let r = 0; for (let i = 0; i < a.length; i++) for (let 
 // Mỗi bài học cần một vét cạn: nhận test, trả về đáp án, hoặc null nếu test quá lớn.
 const mulmod = (a, b, m) => { let r = 0n; for (a %= m; b; b >>= 1n) { if (b & 1n) r = (r + a) % m; a = a * 2n % m; } return r; };
 const soSanh = (a, b, c, d) => { const x = a / b, y = c / d; if (x !== y) return x < y ? '<' : '>'; const p = a % b, q = c % d; if (!p || !q) return p ? '>' : q ? '<' : '='; return soSanh(d, q, b, p); }; // so phần nguyên, rồi nghịch đảo phần dư
+// Xét mọi đoạn, từ dài đến ngắn.
+const dotNong = a => { for (let d = a.length; d > 0; d--) for (let l = 0; l + d <= a.length; l++) { let ok = true; for (let i = l; ok && i < l + d; i++) ok = a[i] >= 35; if (ok) return d; } return 0; };
 const slowLesson = {
+  'nam-nhuan': t => { const d = new Date(0); d.setUTCFullYear(t.y, 1, 29); return d.getUTCMonth() === 1 ? 'YES' : 'NO'; },
+  'tong-chu-so': t => { let r = 0n; for (let x = BigInt(t.x); x; x /= 10n) r += x % 10n; return r; },
+  'day-doi-xung': t => (t.a.join() === [...t.a].reverse().join() ? 'YES' : 'NO'),
+  'cap-tong-s': t => { const c = new Map(); let r = 0; for (const x of t.a) { r += c.get(t.s - x) || 0; c.set(x, (c.get(x) || 0) + 1); } return r; },
+  'dot-nong': t => dotNong(t.a),
   'doi-mili-giay': t => { let r = 0; for (let i = 0; i < t.d; i++) r += 86400000; return r; },
   'dem-cap': t => t.a.length <= 5000 ? t.a.reduce((r, x, i) => r + t.a.slice(0, i).filter(y => y === x).length, 0) : Object.values(Object.groupBy(t.a, x => x)).reduce((r, g) => r + BigInt(g.length) * BigInt(g.length - 1) / 2n, 0n),
   'so-sanh-phan-so': t => soSanh(...t.v.map(BigInt)),

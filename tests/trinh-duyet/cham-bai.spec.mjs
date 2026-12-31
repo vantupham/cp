@@ -81,5 +81,7 @@ for (const { ten, code, diem, subtask, bao } of [
     await expect(kq.locator('> .remark')).toHaveText(diem === 100 ? '100 điểm. Trọn vẹn!' : `${diem} điểm.`, { timeout: 45_000 });
     await expect(kq.locator('tbody td:last-child')).toHaveText(subtask);
     if (bao) { await expect(kq.locator('.diag')).toContainText('Tràn số.', { timeout: 20_000 }); await expect(kq.locator('.diag')).toContainText(bao); }
+    const lai = page.getByRole('button', { name: 'Xem lại cửa 3: ép kiểu ở đâu' }); await expect(lai).toHaveCount(diem === 70 ? 1 : 0);
+    if (diem === 70) { await lai.click(); await expect(page.locator('#cua-3 h2')).toBeFocused(); }
     await expect(page.locator('#cua-5')).toHaveClass(diem === 100 ? 'gate' : 'gate locked');
   });

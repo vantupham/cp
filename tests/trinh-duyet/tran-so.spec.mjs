@@ -1,8 +1,10 @@
 import { test, expect, datTienDo, doc, baiV2, nop, V2 } from './chung.mjs';
+import { lessons } from '../../js/data/lessons/index.js';
 import { lesson } from '../../js/data/lessons/tong-tien.js';
 const TRANG = 'bai-hoc.html?id=tong-tien';
 
 test('tổng tiền: đi hết 5 cửa', async ({ page }) => {
+  await datTienDo(page, { [V2]: { broken: {}, lessons: Object.fromEntries(lessons.slice(0, lessons.findIndex(l => l.id === 'tong-tien')).map(l => [l.id, { gate: 5, code: null, note: '', done: true }])) } });
   await page.goto(TRANG);
   const c1 = page.locator('#cua-1'), dien = async (...v) => { for (const [i, x] of v.entries()) await page.locator(`#dien-${i + 1}`).fill(x); };
   await dien('1000', '3000', '750', '');
@@ -39,7 +41,7 @@ test('tổng tiền: đi hết 5 cửa', async ({ page }) => {
   const the = c5.locator('.card'); await expect(the.locator('details')).toHaveCount(4); await expect(the.getByText('9,2 tỷ tỷ')).toBeHidden();
   await the.locator('summary').first().click(); await expect(the.getByText('9,2 tỷ tỷ')).toBeVisible();
   await page.reload(); await expect(the).toBeVisible();
-  await page.goto('./'); await expect(page.locator('#cards .card')).toContainText('Thẻ ghi nhớ: Tràn số');
+  await page.goto('./'); await expect(page.locator('#cards .card')).toHaveCount(2); await expect(page.locator('#cards .card').last()).toContainText('Thẻ ghi nhớ: Tràn số');
   await expect(page.locator('#lesson-link')).toHaveText('Vào bài luyện'); await expect(page.locator('#lesson-summary')).toContainText('Bài luyện "Đổi ngày ra mili giây".');
   expect((await doc(page, V2)).lessons['tong-tien'].done).toBe(true);
 });

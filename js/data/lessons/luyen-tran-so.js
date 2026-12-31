@@ -1,11 +1,7 @@
 // Bốn bài luyện về tràn số. Mỗi bài có một câu đoán trước (predict), rồi tới phần viết code.
 import { fmt } from '../../dom.js';
 import { rand } from '../random.js';
-
-const VIET = '    // Viết phần của bạn ở đây\n\n\n';
-const khung = doc => `#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n${doc}\n${VIET}}\n`;
-const mau = (starter, code) => starter.replace(VIET, code + '\n');
-const tests = (ds, solve) => () => ds().map(t => ({ ...t, stdin: t.doc, want: String(solve(t)) }));
+import { khung, mau, tests, io } from '../practice.js';
 
 // 1. Đổi ngày ra mili giây
 const ngay = {};
@@ -31,8 +27,6 @@ du.solve = ({ v: [a, b, c, m] }) => BigInt(a) * BigInt(b) * BigInt(c) % BigInt(m
 du.starter = khung('    int a, b, c, m;\n    cin >> a >> b >> c >> m;\n');
 const M = (sub, ...v) => ({ sub, v, doc: v.join(' ') + '\n' });
 
-const io = (input, output, vao, ra) => `<div class="io"><div><h2>Input</h2><p>${input}</p><pre>${vao}</pre></div>
-    <div><h2>Output</h2><p>${output}</p><pre>${ra}</pre></div></div>`;
 const max = v => Math.max(...v);
 
 export const practices = {

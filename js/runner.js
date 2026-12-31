@@ -51,6 +51,7 @@ export function explainCrash(r) {
 }
 
 const TIPS = [
+  [/chained comparison|comparisons like/, 'C++ không hiểu so sánh nối tiếp như Python. Thay 1 < x < 5 bằng 1 < x && x < 5.'],
   [/expected ';'/, "Thiếu dấu ; ở cuối câu lệnh ngay trước vị trí này."],
   [/use of undeclared identifier '([^']+)'/, m => `Tên "${m[1]}" chưa được khai báo. Kiểm tra chính tả, hoặc dòng using namespace std;`],
   [/expected '}'/, 'Thiếu dấu } để đóng một khối lệnh.'],
@@ -62,6 +63,25 @@ const TIPS = [
   [/file not found/, 'Thư viện này không có sẵn trên trang. Hãy dùng #include <bits/stdc++.h>.'],
   [/cannot use '(throw|try)'/, 'Trang này chưa hỗ trợ try/throw. Hãy bỏ phần đó.']
 ];
+// Code vẫn chạy được nhưng nhiều khả năng sai ý. Chỉ hiện những cảnh báo dịch được.
+const WARNINGS = [
+  [/result of an assignment as a condition/, 'Dấu = trong điều kiện là phép gán. Muốn so sánh thì viết ==.'],
+  [/variable '([^']+)' is (?:used )?uninitialized/, m => `Biến "${m[1]}" được dùng khi chưa có giá trị ban đầu. C++ không tự đặt nó bằng 0.`],
+  [/(for|while) loop has empty body/, m => `Có dấu ; ngay sau ${m[1]} (...), nên vòng lặp không làm gì cả.`],
+  [/if statement has empty body/, 'Có dấu ; ngay sau if (...), nên lệnh phía sau luôn chạy.'],
+  [/comparison result unused/, 'Dòng này chỉ so sánh rồi bỏ kết quả. Muốn gán thì viết một dấu =.'],
+  [/result of '.*\^.*' is/, 'Dấu ^ không phải lũy thừa trong C++. Hãy viết hẳn số đó ra, hoặc dùng vòng lặp để nhân.'],
+  [/expression of type 'bool' is always/, 'Phép so sánh nối tiếp này luôn cho cùng một kết quả. Tách ra và nối bằng &&.']
+];
+export function readWarnings(log) {
+  const out = [];
+  for (const m of log.matchAll(/main\.cpp:(\d+):\d+: warning: (.*)/g)) {
+    const w = WARNINGS.find(([re]) => re.test(m[2])); if (!w) continue;
+    const text = typeof w[1] === 'function' ? w[1](m[2].match(w[0])) : w[1];
+    if (!out.some(x => x.line === +m[1] && x.text === text)) out.push({ line: +m[1], text });
+  }
+  return out.slice(0, 3);
+}
 /** Rút các lỗi biên dịch thành danh sách {line, text, raw}. */
 export function readErrors(log) {
   const out = [];
