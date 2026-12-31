@@ -2,6 +2,7 @@ import { h } from './dom.js';
 import { levels } from './data/levels.js';
 import { mountBreak } from './break.js';
 import { lessons, lessonUrl } from './data/lessons/index.js';
+import { nextLesson, lessonAction } from './next.js';
 import * as store from './store.js';
 import * as backup from './backup.js';
 
@@ -16,15 +17,16 @@ function drawBook() {
   const s = store.get(), items = Object.values(s.broken).map(b => h('li', {}, h('p', { class: 'sign' }, b.sign), h('p', { class: 'from' }, `Từ màn "${b.title}"`)));
   for (const l of lessons) {
     const { note } = store.getLesson(l.id);
-    if (note) items.push(h('li', {}, h('p', { class: 'sign' }, note), h('p', { class: 'from' }, `Bạn tự viết sau ${l.name || `bài "${l.title}"`}`)));
+    if (note) items.push(h('li', {}, h('p', { class: 'sign' }, note), h('p', { class: 'from' }, `Bạn tự viết sau bài "${l.title}"`)));
   }
   book.replaceChildren(items.length ? h('ul', { class: 'signs' }, items) : h('p', {}, 'Sổ đang trống. Bẻ được một màn ở trên, dấu hiệu đầu tiên sẽ xuất hiện ở đây.'));
   $('reset').hidden = $('export').hidden = !store.hasProgress(s);
   $('undo').hidden = !store.before();
 }
 function drawLink() {
-  const { gate, done } = store.getLesson(lessons[0].id);
-  $('lesson-link').textContent = done ? 'Xem lại bài mẫu' : gate > 1 ? `Làm tiếp từ cửa ${gate}` : 'Vào bài mẫu';
+  const l = nextLesson() || lessons[0];
+  $('lesson-link').textContent = lessonAction(l.id); $('lesson-link').href = lessonUrl(l.id);
+  $('lesson-summary').textContent = l.summary;
 }
 function open(i, focus) {
   cur = i; drawTabs();
@@ -32,15 +34,15 @@ function open(i, focus) {
     onBroken: () => { drawTabs(); drawBook(); },
     next: () => i + 1 < levels.length
       ? h('button', { type: 'button', class: 'second', onclick: () => open(i + 1, true) }, `Sang màn ${i + 2}`)
-      : h('a', { class: 'btn second', href: lessonUrl(lessons[0].id) }, 'Giải trọn một bài thi')
+      : h('a', { class: 'btn second', href: lessonUrl((nextLesson() || lessons[0]).id) }, 'Giải trọn một bài thi')
   });
   if (focus) { $('play').scrollIntoView(); stage.querySelector('input,textarea').focus({ preventScroll: true }); }
 }
-function drawAll() {
-  const first = levels.findIndex(l => !store.get().broken[l.id]);
-  open(first < 0 ? 0 : first); drawBook(); drawLink();
+function drawAll(id) {
+  const asked = levels.findIndex(l => l.id === id), first = levels.findIndex(l => !store.get().broken[l.id]);
+  open(Math.max(0, asked < 0 ? first : asked)); drawBook(); drawLink();
 }
-drawAll();
+drawAll(new URLSearchParams(location.search).get('man')); // ?man=<id> mở thẳng một màn
 store.onExternal(replaced => { if (replaced) drawAll(); else { drawTabs(); drawBook(); drawLink(); } });
 
 // Xuất, nhập và xóa tiến độ

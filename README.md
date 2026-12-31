@@ -28,7 +28,8 @@ Bấm đúp vào `index.html` sẽ không chạy. Trong thư mục này, gõ `py
 |---|---|
 | Các màn Bẻ Code | `js/data/levels.js` |
 | Đề, câu hỏi, test, lời giải của một bài | `js/data/lessons/<id>.js` |
-| Danh sách bài | `js/data/lessons/index.js` |
+| Danh sách bài, chặng của từng bài (`stage`) | `js/data/lessons/index.js` |
+| Tên các chặng | `js/data/stages.js` |
 | Khung 5 cửa, dùng chung cho mọi bài | `js/lesson.js` |
 | Màu sắc, phông chữ | `css/style.css` |
 

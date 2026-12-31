@@ -31,7 +31,8 @@ Trang web tĩnh giúp học sinh THPT Việt Nam làm quen và luyện lập tr�
 | Chẩn đoán lỗi | Quá giờ, tràn số, lỗi chạy, lỗi cú pháp bằng tiếng Việt | Xong |
 | Hồ sơ tư duy, thử thách mỗi ngày | | Chưa làm |
 | Xuất/nhập tiến độ | Tải file JSON, nhập ở máy khác, hoàn tác | Xong |
-| Chặng 0 đến 7 | | Chưa làm |
+| Danh sách bài | Theo chặng, có trạng thái và bài nên làm tiếp | Xong |
+| Nội dung chặng 0 đến 7 | Mới có 1 bài học ở chặng 2, màn Bẻ Code ở chặng 0 và 4 | Đang làm |
 
 **5 cửa:** Hiểu đề, Đọc giới hạn, Chọn hướng, Viết code, Nhìn lại. Cửa sau mở khi qua cửa trước. Nút ở cửa 4 đang khóa cho phép vào thẳng phần viết code.
 
@@ -41,18 +42,22 @@ Trang web tĩnh giúp học sinh THPT Việt Nam làm quen và luyện lập tr�
 
 ```
 index.html               Trang chủ
+danh-sach.html           Danh sách bài theo chặng
 bai-hoc.html             Trang bài học, mở bằng ?id=<id>
 bai-mau.html             Chuyển hướng link cũ sang bài mẫu
 css/style.css            Giao diện; css/fonts.css khai báo phông
 js/home.js               Trang chủ: tab các màn, sổ dấu hiệu
 js/lesson.js             Khung 5 cửa dùng chung: gate1() đến gate5(), phần chấm bài
 js/widgets/              Phần tương tác của bài: pick-segments, race, prefix-scope
+js/list.js               Danh sách bài
+js/next.js               Bài nên làm tiếp, chữ trạng thái; dùng chung cho 3 trang
 js/break.js              Trò Bẻ Code, dùng chung cho mọi màn
 js/runner.js             compile(), run(), explainCrash(), readErrors()
 js/store.js              Đọc, ghi localStorage
 js/backup.js             Tạo và kiểm tra file tiến độ khi xuất, nhập
 js/dom.js                h() tạo phần tử, codeBlock() tô màu code tĩnh, fmt(), calm()
 js/data/levels.js        Dữ liệu các màn Bẻ Code
+js/data/stages.js        8 chặng: id, title, topics
 js/data/input.js         nums(), list(): đọc dãy số học sinh nhập
 js/data/lessons/index.js Danh sách bài học
 js/data/lessons/<id>.js  Đề, câu hỏi, test, lời giải của một bài
@@ -120,6 +125,7 @@ npx esbuild cm.js --bundle --minify --format=esm --outfile=$V/editor.js
 | Trường | Ý nghĩa |
 |---|---|
 | `id`, `title`, `tag` | Mã không dấu, tên, chủ đề |
+| `stage` | Chặng trong `stages.js` |
 | `task`, `rules` | Đề bài, giới hạn input |
 | `fields` | Các ô nhập: `key`, `label`, `value` (mặc định), `small`, `lines` |
 | `parse(f)` | Đọc ô nhập, trả về input đã kiểm tra hoặc `{error}` bằng tiếng Việt |
@@ -149,7 +155,11 @@ Input mặc định phải làm code sai chạy **đúng**, để học sinh th�
 
 Câu hỏi có dạng `{ q, options: [[nhãn, đúng?, giải thích], ...] }`. Widget là hàm `(box, params, done)`; chỉ widget ở cửa 1 cần gọi `done()`.
 
-**Thêm một bài:** tạo file trên, thêm một dòng vào `index.js`, rồi thêm vét cạn vào `slowLesson`, cùng `gen` và `brute` của màn Bẻ Code vào `tests/kiem-tra.mjs`.
+**Thêm một bài:** tạo file trên, thêm một dòng vào `index.js` (`id`, `title`, `stage`, `summary`, `load`), rồi thêm vét cạn vào `slowLesson`, cùng `gen` và `brute` của màn Bẻ Code vào `tests/kiem-tra.mjs`.
+
+**Bài nên làm tiếp** (`js/next.js`): bài đang học dở đầu tiên theo chặng, rồi tới bài chưa học đầu tiên. Không khóa bài nào. Chặng chưa có nội dung tự gom vào dòng "Đang soạn".
+
+Link `index.html?man=<id>` mở thẳng một màn Bẻ Code.
 
 ### Tiến độ (`localStorage`, khóa `nghi-roi-code-v2`)
 
@@ -196,7 +206,7 @@ Máy không có `bits/stdc++.h` (macOS) thì script tự tạo bản thay thế 
 Bảng này được kiểm tra tự động trong `tests/trinh-duyet/cham-bai.spec.mjs`, đạt trên Chromium, WebKit và Firefox của Playwright. **Chưa thử:** Safari thật, điện thoại thật, GitHub Pages thật.
 
 **Kiểm tra trình duyệt** (`tests/trinh-duyet/`):
-- `cham-bai`: bảng trên. `bai-hoc`: đi hết 5 cửa, `id` sai, link cũ. `tien-do`: chuyển v1 sang v2, dữ liệu hỏng, xóa tiến độ. `trang-chu`: bẻ mọi màn. `xuat-nhap`: xuất, nhập, file hỏng, hoàn tác, hai tab.
+- `cham-bai`: bảng trên. `bai-hoc`: đi hết 5 cửa, `id` sai, link cũ. `tien-do`: chuyển v1 sang v2, dữ liệu hỏng, xóa tiến độ. `trang-chu`: bẻ mọi màn. `xuat-nhap`: xuất, nhập, file hỏng, hoàn tác, hai tab. `danh-sach`: chặng, trạng thái, bài tiếp theo (dùng danh sách giả nhiều bài).
 - Test nào cũng hỏng nếu trang có lỗi JavaScript, thiếu file, hoặc gọi ra ngoài.
 - Màn Bẻ Code mới cần thêm phản ví dụ nhỏ nhất vào `PHA` trong `trang-chu.spec.mjs`.
 - Chạy 3 luồng và không tự chạy lại. Máy đang bận có thể gây quá giờ giả.
@@ -222,7 +232,7 @@ Phiếu quan sát nằm trong `README.md`. Nên làm trước khi viết thêm n
 - [x] **A1. Tách bài học khỏi mã.** Chuyển nội dung 5 cửa sang `js/data/lessons/<id>.js` và mở bằng `bai-hoc.html?id=...`. Lưu tiến độ theo từng bài, chuyển dữ liệu từ khóa `v1` sang `v2`. *Xong khi:* bài mẫu chạy như cũ và bảng ở mục 8 không đổi.
 - [x] **A2. Kiểm tra trình duyệt tự động** bằng Playwright, lưu trong `tests/`, bao phủ bảng ở mục 8.
 - [x] **A3. Xuất và nhập tiến độ** bằng file JSON. *Xong khi:* chuyển được tiến độ sang trình duyệt khác, file hỏng không làm mất dữ liệu cũ.
-- [ ] **A4. Trang danh sách bài** theo chặng, hiện bài đã xong và bài nên làm tiếp.
+- [x] **A4. Trang danh sách bài** theo chặng, hiện bài đã xong và bài nên làm tiếp.
 
 ### Giai đoạn B. Bản đầu: chặng 0 đến 2
 Mỗi chủ đề gồm 1 bài học tương tác, 4 bài luyện, 2 màn Bẻ Code, 1 thẻ ghi nhớ.
@@ -267,7 +277,7 @@ Mỗi chủ đề gồm 1 bài học tương tác, 4 bài luyện, 2 màn Bẻ C
 ## 12. Khi làm việc với Claude Code
 
 - Đọc file này trước. Nếu mã nguồn khác tài liệu, tin mã nguồn rồi cập nhật tài liệu.
-- Mỗi lần làm một việc trong mục 10. A1 đến A3 đã xong.
+- Mỗi lần làm một việc trong mục 10. Giai đoạn A đã xong.
 - Sau khi sửa `js/data/`, chạy `node tests/kiem-tra.mjs`.
 - Sau khi sửa phần chấm bài hoặc giao diện, chạy `npm test`. Trước khi đăng, chạy `npm run test:tat-ca`.
 - Không sửa tay file trong `vendor/`.

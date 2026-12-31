@@ -1,4 +1,5 @@
 // Mỗi màn: cpp là code sai hiển thị cho học sinh, wrong() là bản JS chạy y hệt, right() là đáp án đúng.
+// stage: chặng trong js/data/stages.js.
 // tests/kiem-tra.mjs biên dịch cpp và so với wrong() trên hàng nghìn input ngẫu nhiên.
 import { nums, list } from './input.js';
 
@@ -23,7 +24,7 @@ function pickEnd(v) {
 
 export const levels = [
   {
-    id: 'so-lon-nhat', title: 'Số lớn nhất', tag: 'Khởi động',
+    id: 'so-lon-nhat', stage: 0, title: 'Số lớn nhất', tag: 'Khởi động',
     task: 'Cho một dãy số nguyên. In ra số lớn nhất trong dãy.',
     rules: '1 đến 10 số, mỗi số từ −100 đến 100',
     fields: [{ key: 'a', label: 'Dãy số của bạn', value: '3 8 5' }],
@@ -47,7 +48,7 @@ cout << best;`,
     sign: 'Thấy biến "lớn nhất" khởi tạo bằng 0, thử ngay một dãy toàn số âm.'
   },
   {
-    id: 'doi-tien', title: 'Đổi tiền', tag: 'Tham lam',
+    id: 'doi-tien', stage: 4, title: 'Đổi tiền', tag: 'Tham lam',
     task: 'Có các loại xu, mỗi loại dùng bao nhiêu cũng được. Trả đúng số tiền S bằng ít xu nhất. In ra số xu.',
     rules: 'Tối đa 6 loại xu từ 1 đến 50, luôn có xu 1. S từ 1 đến 200',
     fields: [{ key: 'c', label: 'Các loại xu', value: '1 5 10' }, { key: 's', label: 'Số tiền S', value: '18', small: true }],
@@ -79,7 +80,7 @@ cout << dem;`,
     sign: 'Định "cứ lấy cái to nhất"? Tìm phản ví dụ nhỏ trước khi viết code.'
   },
   {
-    id: 'chon-hoat-dong', title: 'Ngày hội câu lạc bộ', tag: 'Tham lam',
+    id: 'chon-hoat-dong', stage: 4, title: 'Ngày hội câu lạc bộ', tag: 'Tham lam',
     task: 'Mỗi hoạt động có giờ bắt đầu và kết thúc. Chọn được nhiều hoạt động nhất sao cho không cái nào chồng giờ nhau. Kết thúc lúc 5 và bắt đầu lúc 5 thì không tính là chồng.',
     rules: 'Tối đa 8 hoạt động, giờ từ 0 đến 24, mỗi dòng một hoạt động',
     fields: [{ key: 'v', label: 'Mỗi dòng: giờ bắt đầu, giờ kết thúc', value: '7 9\n8 12\n13 15', lines: true }],
@@ -123,3 +124,4 @@ cout << chon.size();`,
     sign: 'Bài chọn khoảng thời gian: thử sắp theo giờ kết thúc, đừng sắp theo độ dài.'
   }
 ];
+export const levelUrl = id => `index.html?man=${encodeURIComponent(id)}#play`;

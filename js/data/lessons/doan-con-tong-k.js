@@ -1,4 +1,4 @@
-// Bài mẫu: đếm đoạn con có tổng bằng K.
+// Đếm đoạn con có tổng bằng K.
 import { fmt } from '../../dom.js';
 import { list } from '../input.js';
 import { pickSegments } from '../../widgets/pick-segments.js';
@@ -73,7 +73,7 @@ for (int x : a) {
 }`;
 
 const miniLevel = {
-  id: 'thieu-so-0', title: 'Quên một dòng', tag: 'Bài mẫu',
+  id: 'thieu-so-0', title: 'Quên một dòng', tag: 'Tổng tiền tố',
   task: 'Một bạn cùng lớp giải đúng ý tưởng nhưng quên dòng cnt[0] = 1. Tìm một dãy và số K làm code của bạn ấy sai.',
   rules: '1 đến 8 số, mỗi số và K từ −20 đến 20',
   fields: [{ key: 'a', label: 'Dãy số', value: '2 3 -1' }, { key: 'k', label: 'Số K', value: '9', small: true }],

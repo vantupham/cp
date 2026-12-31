@@ -1,6 +1,7 @@
 // Kiểm tra nội dung: node tests/kiem-tra.mjs (cần g++). Code hiển thị phải cho kết quả y hệt bản JS, đáp án phải khớp vét cạn.
 import { levels } from '../js/data/levels.js';
 import { lessons } from '../js/data/lessons/index.js';
+import { stages } from '../js/data/stages.js';
 import { solve } from '../js/data/lessons/doan-con-tong-k.js';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
@@ -30,6 +31,9 @@ const brute = {
   'chon-hoat-dong': ({ v }) => { let b = 0; for (let m = 0; m < 1 << v.length; m++) { const s = v.filter((_, i) => m >> i & 1); if (s.every((x, i) => s.every((y, j) => j <= i || x[1] <= y[0] || y[1] <= x[0]))) b = Math.max(b, s.length); } return b; },
   'thieu-so-0': ({ a, K }) => slow(a, K)
 };
+for (const [ten, ds] of [['chặng', stages], ['bài học', lessons], ['màn', levels]]) check(new Set(ds.map(x => x.id)).size === ds.length, ten + ': id bị trùng');
+for (const x of [...lessons, ...levels]) check(stages.some(s => s.id === x.stage), x.id + ': stage không có trong stages.js');
+for (const l of lessons) check(l.summary, l.id + ': thiếu summary');
 const slow = (a, K) => { let r = 0; for (let i = 0; i < a.length; i++) for (let j = i, s = 0; j < a.length; j++) { s += a[j]; if (s === K) r++; } return r; };
 // Mỗi bài học cần một vét cạn: nhận test, trả về đáp án, hoặc null nếu test quá lớn.
 const slowLesson = { 'doan-con-tong-k': t => t.a.length <= 5000 ? slow(t.a, t.K) : null };

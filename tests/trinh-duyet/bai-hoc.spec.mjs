@@ -7,7 +7,7 @@ test('đi hết 5 cửa rồi tải lại', async ({ page }) => {
   const taiClang = []; page.on('request', r => { if (r.url().includes('/vendor/clang/')) taiClang.push(r.url()); });
   await page.goto(TRANG_BAI);
   await expect(page).toHaveTitle('Đoạn con có tổng K | Nghĩ Rồi Code');
-  await expect(page.locator('nav a[aria-current=page]')).toHaveText('Bài mẫu');
+  await expect(page.locator('nav a[aria-current]')).toHaveText('Bài học');
   await expect(page.locator('.gate.locked')).toHaveCount(4);
 
   const o = page.locator('#cua-1 .cell');
@@ -50,6 +50,7 @@ test('đi hết 5 cửa rồi tải lại', async ({ page }) => {
   await expect(c5).toContainText('Viết ít nhất một câu ngắn');
   await page.locator('#note').fill('Đếm đoạn có tổng cố định'); await c5.getByRole('button', { name: 'Ghi vào sổ' }).click();
   await expect(c5).toContainText('Đã ghi vào sổ.');
+  await expect(c5.getByRole('link', { name: 'Về danh sách bài' })).toHaveAttribute('href', 'danh-sach.html');
 
   await page.reload();
   await expect(soan).toContainText('cnt[0] = 1');
@@ -58,9 +59,9 @@ test('đi hết 5 cửa rồi tải lại', async ({ page }) => {
 
   await page.goto('./');
   await expect(page.locator('#book')).toContainText('Đếm đoạn có tổng cố định');
-  await expect(page.locator('#book')).toContainText('Bạn tự viết sau bài mẫu');
+  await expect(page.locator('#book')).toContainText('Bạn tự viết sau bài "Đoạn con có tổng K"');
   await expect(page.locator('#book')).toContainText('Quên một dòng');
-  await expect(page.locator('#lesson-link')).toHaveText('Xem lại bài mẫu');
+  await expect(page.locator('#lesson-link')).toHaveText('Xem lại bài học');
 });
 
 test('vào thẳng phần viết code', async ({ page }) => {

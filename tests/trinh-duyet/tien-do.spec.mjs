@@ -25,9 +25,9 @@ test('chuyển v1 sang v2, rồi xóa tiến độ', async ({ page }) => {
 });
 
 const HONG = {
-  'v1 không phải JSON': [{ [V1]: '{hỏng' }, 'Vào bài mẫu'],
-  'v2 là null': [{ [V2]: 'null' }, 'Vào bài mẫu'],
-  'v2 sai kiểu': [{ [V2]: { broken: [1], lessons: { [BAI]: { gate: '9', code: 7, note: null }, x: 3 } } }, 'Vào bài mẫu'],
+  'v1 không phải JSON': [{ [V1]: '{hỏng' }, 'Vào bài học'],
+  'v2 là null': [{ [V2]: 'null' }, 'Vào bài học'],
+  'v2 sai kiểu': [{ [V2]: { broken: [1], lessons: { [BAI]: { gate: '9', code: 7, note: null }, x: 3 } } }, 'Vào bài học'],
   'v2 hỏng, v1 còn tốt': [{ [V2]: '{{', [V1]: cu }, 'Làm tiếp từ cửa 3'],
 };
 for (const [ten, [data, nhan]] of Object.entries(HONG))

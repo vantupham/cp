@@ -1,7 +1,8 @@
 import { h, codeBlock, fmt, calm } from './dom.js';
 import * as store from './store.js';
 import { mountBreak } from './break.js';
-import { lessons } from './data/lessons/index.js';
+import { lessons, lessonUrl } from './data/lessons/index.js';
+import { nextLesson } from './next.js';
 import { compile, run, readErrors, explainCrash, progress } from './runner.js';
 
 // Khung 5 cửa, dùng chung cho mọi bài. Nội dung nằm ở js/data/lessons/<id>.js.
@@ -161,7 +162,9 @@ function gate5(box) {
     h('h3', {}, 'Ghi vào sổ dấu hiệu'), h('label', { for: 'note' }, 'Lần sau thấy điều gì trong đề, bạn sẽ nghĩ tới cách này? Viết bằng lời của mình.'), note,
     h('div', { class: 'row' }, h('button', { type: 'button', onclick: () => {
       const v = note.value.trim(); if (v.length < 10) { end.replaceChildren(h('p', { class: 'err' }, 'Viết ít nhất một câu ngắn, để tuần sau đọc lại còn hiểu.')); note.focus(); return; }
-      save({ note: v, done: true }); end.replaceChildren(remark('Đã ghi vào sổ. Bạn vừa giải trọn một bài thi.'), h('p', {}, 'Tuần sau, hãy viết lại bài này từ khung trống. Làm lại được mới là đã học.'), h('a', { class: 'btn second', href: 'index.html#so' }, 'Mở sổ dấu hiệu'));
+      save({ note: v, done: true }); const l = nextLesson();
+      end.replaceChildren(remark('Đã ghi vào sổ. Bạn vừa giải trọn một bài thi.'), h('p', {}, 'Tuần sau, hãy viết lại bài này từ khung trống. Làm lại được mới là đã học.'), h('div', { class: 'row' },
+        h('a', { class: 'btn', href: l ? lessonUrl(l.id) : 'danh-sach.html' }, l ? `Bài tiếp theo: ${l.title}` : 'Về danh sách bài'), h('a', { class: 'btn second', href: 'index.html#so' }, 'Mở sổ dấu hiệu')));
     } }, 'Ghi vào sổ')), end);
   mountBreak(lab, level);
 }
@@ -176,7 +179,6 @@ async function start() {
   try { ({ lesson } = await entry.load()); }
   catch { return problemPage('Chưa tải được bài', 'Kiểm tra mạng rồi tải lại trang. Tiến độ của bạn vẫn còn trên máy này.'); }
   document.title = `${lesson.title} | Nghĩ Rồi Code`;
-  for (const a of document.querySelectorAll('nav a')) if (a.search === `?id=${id}`) a.setAttribute('aria-current', 'page');
   head.replaceChildren(h('h1', {}, lesson.title), h('div', { class: 'statement', id: 'de', html: lesson.statement }));
   draw();
   // Tab khác vừa nhập hoặc xóa tiến độ: mở lại bài, để code cũ ở đây không ghi đè lên.
