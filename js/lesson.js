@@ -179,5 +179,7 @@ async function start() {
   for (const a of document.querySelectorAll('nav a')) if (a.search === `?id=${id}`) a.setAttribute('aria-current', 'page');
   head.replaceChildren(h('h1', {}, lesson.title), h('div', { class: 'statement', id: 'de', html: lesson.statement }));
   draw();
+  // Tab khác vừa nhập hoặc xóa tiến độ: mở lại bài, để code cũ ở đây không ghi đè lên.
+  store.onExternal(replaced => { if (replaced) location.reload(); });
 }
 start();

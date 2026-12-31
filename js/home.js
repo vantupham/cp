@@ -3,8 +3,9 @@ import { levels } from './data/levels.js';
 import { mountBreak } from './break.js';
 import { lessons, lessonUrl } from './data/lessons/index.js';
 import * as store from './store.js';
+import * as backup from './backup.js';
 
-const tabs = document.getElementById('tabs'), stage = document.getElementById('stage'), book = document.getElementById('book');
+const $ = id => document.getElementById(id), tabs = $('tabs'), stage = $('stage'), book = $('book');
 let cur = 0;
 
 function drawTabs() {
@@ -18,7 +19,12 @@ function drawBook() {
     if (note) items.push(h('li', {}, h('p', { class: 'sign' }, note), h('p', { class: 'from' }, `Bạn tự viết sau ${l.name || `bài "${l.title}"`}`)));
   }
   book.replaceChildren(items.length ? h('ul', { class: 'signs' }, items) : h('p', {}, 'Sổ đang trống. Bẻ được một màn ở trên, dấu hiệu đầu tiên sẽ xuất hiện ở đây.'));
-  document.getElementById('reset').hidden = !items.length;
+  $('reset').hidden = $('export').hidden = !store.hasProgress(s);
+  $('undo').hidden = !store.before();
+}
+function drawLink() {
+  const { gate, done } = store.getLesson(lessons[0].id);
+  $('lesson-link').textContent = done ? 'Xem lại bài mẫu' : gate > 1 ? `Làm tiếp từ cửa ${gate}` : 'Vào bài mẫu';
 }
 function open(i, focus) {
   cur = i; drawTabs();
@@ -28,10 +34,39 @@ function open(i, focus) {
       ? h('button', { type: 'button', class: 'second', onclick: () => open(i + 1, true) }, `Sang màn ${i + 2}`)
       : h('a', { class: 'btn second', href: lessonUrl(lessons[0].id) }, 'Giải trọn một bài thi')
   });
-  if (focus) { document.getElementById('play').scrollIntoView(); stage.querySelector('input,textarea').focus({ preventScroll: true }); }
+  if (focus) { $('play').scrollIntoView(); stage.querySelector('input,textarea').focus({ preventScroll: true }); }
 }
-const first = levels.findIndex(l => !store.get().broken[l.id]);
-open(first < 0 ? 0 : first); drawBook();
-const go = document.getElementById('lesson-link'), g = store.getLesson(lessons[0].id);
-if (g.done) go.textContent = 'Xem lại bài mẫu'; else if (g.gate > 1) go.textContent = `Làm tiếp từ cửa ${g.gate}`;
-document.getElementById('reset').addEventListener('click', () => { if (confirm('Xóa toàn bộ tiến độ và sổ dấu hiệu trên máy này?')) store.reset(); });
+function drawAll() {
+  const first = levels.findIndex(l => !store.get().broken[l.id]);
+  open(first < 0 ? 0 : first); drawBook(); drawLink();
+}
+drawAll();
+store.onExternal(replaced => { if (replaced) drawAll(); else { drawTabs(); drawBook(); drawLink(); } });
+
+// Xuất, nhập và xóa tiến độ
+const say = (text, bad) => $('data-say').replaceChildren(h('p', { class: bad ? 'err' : '' }, text));
+$('export').addEventListener('click', () => {
+  const name = backup.fileName(), url = URL.createObjectURL(new Blob([backup.toText(store.get())], { type: 'application/json' }));
+  const a = h('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  say(`Đang tải file ${name}. Nếu không thấy file, hãy mở trang này bằng Chrome hoặc Safari rồi thử lại.`);
+});
+$('import').addEventListener('click', () => $('import-file').click());
+$('import-file').addEventListener('change', async e => {
+  const file = e.target.files[0]; if (!file) return;
+  let text = '';
+  try { if (file.size <= backup.MAX_BYTES) text = await file.text(); } catch { return say('Không đọc được file. Hãy chọn lại.', true); } finally { e.target.value = ''; }
+  if (file.size > backup.MAX_BYTES) return say('File quá lớn, không phải file tiến độ của trang này.', true);
+  const { data, error } = backup.parse(text);
+  if (error) return say(error, true);
+  if (!confirm(`File có ${backup.summary(data)}.\nMáy này đang có ${backup.summary(store.get())}.\n\nThay toàn bộ tiến độ trên máy này bằng dữ liệu trong file?`)) return say('Đã hủy. Tiến độ trên máy này giữ nguyên.');
+  if (!store.replace(data)) return say('Trình duyệt không lưu được, có thể vì hết chỗ hoặc đang ở chế độ ẩn danh. Tiến độ cũ vẫn giữ nguyên.', true);
+  drawAll(); say(`Đã nhập ${backup.summary(data)}.`);
+});
+$('undo').addEventListener('click', () => {
+  const old = store.before(); if (!old) return drawBook();
+  if (!confirm(`Quay về tiến độ trước khi nhập, có ${backup.summary(old)}? Những gì bạn làm sau lần nhập sẽ mất.`)) return;
+  if (!store.undo()) return say('Chưa hoàn tác được. Tiến độ hiện tại vẫn giữ nguyên.', true);
+  drawAll(); say('Đã quay về tiến độ trước khi nhập.'); $('import').focus();
+});
+$('reset').addEventListener('click', () => { if (confirm('Xóa toàn bộ tiến độ và sổ dấu hiệu trên máy này?')) store.reset(); });

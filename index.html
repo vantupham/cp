@@ -40,7 +40,16 @@
   <h2>Sổ dấu hiệu</h2>
   <p>Người giỏi không nhớ lời giải, họ nhớ dấu hiệu. Mỗi lần bẻ được code, sổ có thêm một dòng.</p>
   <div id="book"></div>
-  <p><button type="button" class="quiet" id="reset" hidden>Xóa tiến độ trên máy này</button></p>
+  <h3>Chuyển sang máy khác</h3>
+  <p class="rules">Tải tiến độ về thành một file, rồi nhập file đó ở máy mới. File chứa code và ghi chú của bạn, trang không gửi nó đi đâu.</p>
+  <div class="row">
+    <button type="button" class="quiet" id="export" hidden>Tải tiến độ về máy</button>
+    <button type="button" class="quiet" id="import">Nhập từ file</button>
+    <button type="button" class="quiet" id="undo" hidden>Hoàn tác lần nhập</button>
+    <button type="button" class="quiet" id="reset" hidden>Xóa tiến độ trên máy này</button>
+  </div>
+  <input type="file" id="import-file" accept=".json,application/json" aria-label="Chọn file tiến độ" hidden>
+  <div id="data-say" aria-live="polite"></div>
 </section>
 </main>
 <footer class="wrap"><p>Tiến độ chỉ lưu trong trình duyệt này. Trang không thu thập dữ liệu và không cần đăng ký.</p>

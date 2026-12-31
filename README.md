@@ -34,6 +34,10 @@ Bấm đúp vào `index.html` sẽ không chạy. Trong thư mục này, gõ `py
 
 Thêm một màn: chép một mục trong `levels`, sửa `cpp` (code sai hiển thị), `wrong` (bản JS chạy y hệt) và `right` (đáp án đúng). Thêm bộ sinh input và vét cạn tương ứng vào `tests/kiem-tra.mjs`, rồi chạy `node tests/kiem-tra.mjs` (cần Node và g++).
 
+## Chuyển tiến độ sang máy khác
+
+Ở trang chủ, mục **Sổ dấu hiệu**: bấm **Tải tiến độ về máy**, chép file sang máy mới rồi bấm **Nhập từ file**. Nhập file sẽ thay toàn bộ tiến độ đang có ở máy mới, và có nút hoàn tác. File chứa code và ghi chú của học sinh.
+
 ## Kiểm tra trước khi đăng
 
 Cần Node và g++. Học sinh không cần cài gì, phần này chỉ dành cho người sửa trang.

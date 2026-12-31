@@ -30,7 +30,7 @@ Trang web tĩnh giúp học sinh THPT Việt Nam làm quen và luyện lập tr�
 | Chạy C++ | Clang trong trình duyệt, chấm theo subtask | Xong |
 | Chẩn đoán lỗi | Quá giờ, tràn số, lỗi chạy, lỗi cú pháp bằng tiếng Việt | Xong |
 | Hồ sơ tư duy, thử thách mỗi ngày | | Chưa làm |
-| Xuất/nhập tiến độ | | Chưa làm |
+| Xuất/nhập tiến độ | Tải file JSON, nhập ở máy khác, hoàn tác | Xong |
 | Chặng 0 đến 7 | | Chưa làm |
 
 **5 cửa:** Hiểu đề, Đọc giới hạn, Chọn hướng, Viết code, Nhìn lại. Cửa sau mở khi qua cửa trước. Nút ở cửa 4 đang khóa cho phép vào thẳng phần viết code.
@@ -50,6 +50,7 @@ js/widgets/              Phần tương tác của bài: pick-segments, race, pr
 js/break.js              Trò Bẻ Code, dùng chung cho mọi màn
 js/runner.js             compile(), run(), explainCrash(), readErrors()
 js/store.js              Đọc, ghi localStorage
+js/backup.js             Tạo và kiểm tra file tiến độ khi xuất, nhập
 js/dom.js                h() tạo phần tử, codeBlock() tô màu code tĩnh, fmt(), calm()
 js/data/levels.js        Dữ liệu các màn Bẻ Code
 js/data/input.js         nums(), list(): đọc dãy số học sinh nhập
@@ -157,7 +158,17 @@ Câu hỏi có dạng `{ q, options: [[nhãn, đúng?, giải thích], ...] }`. 
   lessons: { [idBai]: { gate: 1..5, code, note, done } } }
 ```
 
-Chưa có `v2` thì `store.js` đọc `v1` và chuyển vào bài `doan-con-tong-k`. Khóa `v1` được giữ làm bản dự phòng, nút xóa tiến độ xóa cả hai khóa.
+Chưa có `v2` thì `store.js` đọc `v1` và chuyển vào bài `doan-con-tong-k`. Khóa `v1` được giữ làm bản dự phòng, nút xóa tiến độ xóa mọi khóa.
+
+`rev` (tùy chọn) đổi mỗi khi toàn bộ tiến độ bị thay do nhập file hoặc hoàn tác. Các tab đang mở nghe sự kiện `storage`: tab bài học tự mở lại khi `rev` đổi, để code cũ không ghi đè dữ liệu vừa nhập.
+
+### File tiến độ (`js/backup.js`)
+
+```
+{ app: "nghi-roi-code", version: 2, exportedAt, data: { broken, lessons } }
+```
+
+Nhập file sẽ **thay toàn bộ** tiến độ. Bản trước đó nằm ở khóa `nghi-roi-code-truoc-khi-nhap` để hoàn tác một lần. File sai định dạng, lớn hơn 1 MB hoặc từ phiên bản mới hơn bị từ chối, dữ liệu cũ giữ nguyên. Khi đổi cấu trúc tiến độ, tăng `VERSION` và viết phần chuyển đổi từ file cũ.
 
 ## 8. Kiểm tra
 
@@ -185,7 +196,7 @@ Máy không có `bits/stdc++.h` (macOS) thì script tự tạo bản thay thế 
 Bảng này được kiểm tra tự động trong `tests/trinh-duyet/cham-bai.spec.mjs`, đạt trên Chromium, WebKit và Firefox của Playwright. **Chưa thử:** Safari thật, điện thoại thật, GitHub Pages thật.
 
 **Kiểm tra trình duyệt** (`tests/trinh-duyet/`):
-- `cham-bai`: bảng trên. `bai-hoc`: đi hết 5 cửa, `id` sai, link cũ. `tien-do`: chuyển v1 sang v2, dữ liệu hỏng, xóa tiến độ. `trang-chu`: bẻ mọi màn.
+- `cham-bai`: bảng trên. `bai-hoc`: đi hết 5 cửa, `id` sai, link cũ. `tien-do`: chuyển v1 sang v2, dữ liệu hỏng, xóa tiến độ. `trang-chu`: bẻ mọi màn. `xuat-nhap`: xuất, nhập, file hỏng, hoàn tác, hai tab.
 - Test nào cũng hỏng nếu trang có lỗi JavaScript, thiếu file, hoặc gọi ra ngoài.
 - Màn Bẻ Code mới cần thêm phản ví dụ nhỏ nhất vào `PHA` trong `trang-chu.spec.mjs`.
 - Chạy 3 luồng và không tự chạy lại. Máy đang bận có thể gây quá giờ giả.
@@ -210,7 +221,7 @@ Phiếu quan sát nằm trong `README.md`. Nên làm trước khi viết thêm n
 ### Giai đoạn A. Nền tảng cho nhiều bài
 - [x] **A1. Tách bài học khỏi mã.** Chuyển nội dung 5 cửa sang `js/data/lessons/<id>.js` và mở bằng `bai-hoc.html?id=...`. Lưu tiến độ theo từng bài, chuyển dữ liệu từ khóa `v1` sang `v2`. *Xong khi:* bài mẫu chạy như cũ và bảng ở mục 8 không đổi.
 - [x] **A2. Kiểm tra trình duyệt tự động** bằng Playwright, lưu trong `tests/`, bao phủ bảng ở mục 8.
-- [ ] **A3. Xuất và nhập tiến độ** bằng file JSON. *Xong khi:* chuyển được tiến độ sang trình duyệt khác, file hỏng không làm mất dữ liệu cũ.
+- [x] **A3. Xuất và nhập tiến độ** bằng file JSON. *Xong khi:* chuyển được tiến độ sang trình duyệt khác, file hỏng không làm mất dữ liệu cũ.
 - [ ] **A4. Trang danh sách bài** theo chặng, hiện bài đã xong và bài nên làm tiếp.
 
 ### Giai đoạn B. Bản đầu: chặng 0 đến 2
@@ -248,6 +259,7 @@ Mỗi chủ đề gồm 1 bài học tương tác, 4 bài luyện, 2 màn Bẻ C
 | Bẻ Code chạy bằng JS, không biên dịch | Vào chơi ngay, không phải tải 27 MB |
 | Widget của bài viết riêng, chưa làm bộ "xem từng bước" tổng quát | Mới có một bài, chưa rõ các bài sau cần gì |
 | Playwright chỉ là công cụ kiểm tra, chạy trên máy, chưa dùng GitHub Actions | Trang vẫn không cần build. Xem lại khi có nhiều người cùng sửa |
+| Nhập file thì thay toàn bộ, có hoàn tác, không gộp | Gộp sẽ phải tự bỏ một bản code khi hai máy khác nhau |
 | Đăng bằng nhánh `main`, thư mục gốc | Ít bước nhất, không cần GitHub Actions |
 
 **Lưu ý:** với cách đăng này, file trong `docs/` cũng truy cập được công khai. Không ghi thông tin riêng của học sinh vào đây.
@@ -255,7 +267,7 @@ Mỗi chủ đề gồm 1 bài học tương tác, 4 bài luyện, 2 màn Bẻ C
 ## 12. Khi làm việc với Claude Code
 
 - Đọc file này trước. Nếu mã nguồn khác tài liệu, tin mã nguồn rồi cập nhật tài liệu.
-- Mỗi lần làm một việc trong mục 10. A1, A2 đã xong.
+- Mỗi lần làm một việc trong mục 10. A1 đến A3 đã xong.
 - Sau khi sửa `js/data/`, chạy `node tests/kiem-tra.mjs`.
 - Sau khi sửa phần chấm bài hoặc giao diện, chạy `npm test`. Trước khi đăng, chạy `npm run test:tat-ca`.
 - Không sửa tay file trong `vendor/`.
