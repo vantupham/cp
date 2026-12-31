@@ -23,5 +23,11 @@ export const cards = [
     ['Hai vòng lặp lồng nhau có phải luôn là O(n²)?', 'Không. Hãy cộng số lần chạy của vòng trong. Ví dụ j nhảy từng bước i thì tổng chỉ là O(n log n).'],
     ['Đo tốc độ của code có break bằng input nào?', 'Input làm break không xảy ra, hoặc xảy ra muộn nhất. Ví dụ số nguyên tố, khi code dừng ở ước đầu tiên.'],
     ['Lệnh nào trông như một bước nhưng tốn tới n bước?', 'erase và insert ở đầu vector, find trên vector, s = s + c với chuỗi dài, và sort (n log n bước).']
+  ] },
+  { lesson: 'tram-trau', title: 'Vét cạn', items: [
+    ['n cỡ nào thì thử được mọi tập con? Mọi thứ tự?', 'Mọi tập con: n tới khoảng 20. Mọi thứ tự: n tới khoảng 9 hoặc 10. Thấy n nhỏ như vậy trong đề, hãy nghĩ tới vét cạn.'],
+    ['Chọn ba vị trí khác nhau, mỗi bộ đúng một lần, thì viết vòng lặp thế nào?', 'i từ 0, j từ i + 1, k từ j + 1. Nếu cả ba đều chạy từ 0 thì mỗi bộ bị đếm 6 lần.'],
+    ['Khi nào bớt được một vòng lặp?', 'Khi có điều kiện dạng "tổng bằng". Biết các biến kia thì suy ra biến cuối, rồi kiểm tra nó có nguyên và có nằm trong khoảng cho phép không.'],
+    ['Dùng next_permutation mà ra thiếu trường hợp. Vì sao?', 'Vì không bắt đầu từ thứ tự nhỏ nhất. Hãy xếp tăng dần trước, rồi dùng do { ... } while (next_permutation(...)).']
   ] }
 ];

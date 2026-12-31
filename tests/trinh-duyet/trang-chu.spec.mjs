@@ -11,6 +11,8 @@ const PHA = {
   'bat-tay': { n: '46342' },
   'so-nguyen-to': { n: '103' },
   'sap-xep-chen': { a: '7 6 5 4 3 2 1' },
+  'dem-bo-ba': { a: '1 2 1', s: '5' },
+  'chia-hai-phan': { v: '3 3 2 2 2' },
   'doi-tien': { c: '1 3 4', s: '6' },
   'chon-hoat-dong': { v: '1 6\n6 11\n5 7' },
 };

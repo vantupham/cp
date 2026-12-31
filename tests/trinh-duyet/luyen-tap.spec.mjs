@@ -4,7 +4,8 @@ import { practices as tranSo } from '../../js/data/lessons/luyen-tran-so.js';
 import { practices as cpp } from '../../js/data/lessons/luyen-cpp.js';
 import { practices as vaoRa } from '../../js/data/lessons/luyen-vao-ra.js';
 import { practices as phucTap } from '../../js/data/lessons/luyen-do-phuc-tap.js';
-const practices = { ...cpp, ...vaoRa, ...tranSo, ...phucTap };
+import { practices as vetCan } from '../../js/data/lessons/luyen-vet-can.js';
+const practices = { ...cpp, ...vaoRa, ...tranSo, ...phucTap, ...vetCan };
 const viet = (id, code) => { const s = practices[id].problem.starter, r = s.replace(/ {4,8}\/\/ (Viết phần của bạn ở đây|Nếu x là số nguyên tố thì tăng dem)\n/, () => `    ${code}\n`); if (r === s) throw new Error('Không thấy chỗ viết code'); return r; };
 const kq = page => page.locator('#cua-2 .result');
 async function cham(page, id, code, diem) {
@@ -29,7 +30,19 @@ const diemTB = ra => `int n; cin >> n; int tong = 0; for (int i = 0; i < n; i++)
 const quy = than => `int q; cin >> q; int quy = 0; while (q--) { ${than} }`;
 const nt = dk => `bool ok = x > 1; for (int i = 2; ${dk}; i++) if (x % i == 0) { ok = false; break; } if (ok) dem++;`;
 const uoc = (dk, cong, hon = '>') => `int b = 0, r = 0; for (int x = 1; x <= n; x++) { int d = 0; for (int i = 1; ${dk}; i++) if (x % i == 0) d += ${cong}; if (d ${hon} b) { b = d; r = x; } } cout << r;`;
+const que = (dk, j = 'i + 1', k = 'j + 1', bo = 'false') => `int dem = 0; for (int i = 0; i < n; i++) for (int j = ${j}; j < n; j++) for (int k = ${k}; k < n; k++) { if (${bo}) continue; if (${dk}) dem++; } cout << dem;`, BA = 'a[i] + a[j] > a[k] && a[j] + a[k] > a[i] && a[k] + a[i] > a[j]';
+const duong = dau => `int dai = ${dau}; for (int i = 1; i < n; i++) dai += abs(x[p[i]] - x[p[i - 1]]) + abs(y[p[i]] - y[p[i - 1]]); best = min(best, dai);`;
 for (const [id, ten, code, diem, bao] of [
+  ['tam-giac', 'một bất đẳng thức', que('a[i] + a[j] > a[k]'), 40, 'Các que 5, 3, 2, 4: cần 3, code in ra 4.'],
+  ['tam-giac', 'xếp tăng dần rồi xét một bất đẳng thức', 'sort(a.begin(), a.end()); ' + que('a[i] + a[j] > a[k]'), 100],
+  ['tam-giac', 'đếm mỗi bộ 6 lần', que(BA, '0', '0', 'i == j || j == k || i == k'), 0, 'Các que 2, 3, 4, 5: cần 3, code in ra 18.'],
+  ['tam-giac', 'dùng dấu >=', que(BA.replaceAll('>', '>=')), 0, 'cần 3, code in ra 4.'],
+  ['chia-keo', 'chia tham lam', 'sort(a.rbegin(), a.rend()); int p = 0, q = 0; for (int v : a) if (p <= q) p += v; else q += v; best = abs(p - q); break;', 40, 'Các gói 3, 3, 2, 2, 2: cần 0, code in ra 2.'],
+  ['chia-keo', 'chỉ cộng một phần', 'int p = 0; for (int i = 0; i < n; i++) if (m >> i & 1) p += a[i]; best = min(best, p);', 0, 'Các gói 4, 7, 2: cần 1, code in ra 0.'],
+  ['tham-ban', 'luôn tới nhà gần nhất', 'vector<bool> da(n, false); int u = 0, v = 0, dai = 0; for (int b = 0; b < n; b++) { int c = -1; for (int i = 0; i < n; i++) if (!da[i] && (c < 0 || abs(x[i] - u) + abs(y[i] - v) < abs(x[c] - u) + abs(y[c] - v))) c = i; dai += abs(x[c] - u) + abs(y[c] - v); u = x[c]; v = y[c]; da[c] = true; } best = dai; break;', 40, 'Các nhà (1, 0), (-2, 0), (5, 0): cần 9, code in ra 11.'],
+  ['tham-ban', 'quên đoạn đi từ trường', duong('0'), 0, 'Các nhà (3, 4): cần 7, code in ra 0.'],
+  ['hai-den', 'thử từng giây', 'for (long long t = 0; t < a * b; t++) if (t % a == x && t % b == y) { cout << t; return 0; } cout << -1;', 40, 'a = 1.000.000, x = 0, b = 999.998, y = 1, code chạy quá 3 giây.'],
+  ['hai-den', 'không có điểm dừng', 'long long t = x; while (t % b != y) t += a; cout << t;', 0, 'a = 4, x = 0, b = 6, y = 1, code chạy quá 3 giây.'],
   ['nhieu-uoc', 'thử mọi i tới x', uoc('i <= x', '1'), 30, 'n = 300.000, code chạy quá 3 giây. Đang đếm ước của từng số'],
   ['nhieu-uoc', 'thử i tới căn của x', uoc('i * i <= x', '1 + (i * i != x)'), 60, 'n = 12.000.000, code chạy quá 3 giây.'],
   ['nhieu-uoc', 'lấy số lớn hơn khi bằng nhau', uoc('i <= x', '1', '>='), 0, 'cần 6, code in ra 10.'],

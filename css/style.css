@@ -54,6 +54,9 @@ footer{border-top:1px solid var(--grid);padding-block:20px 40px;font-size:.9375r
 .tab-all{align-self:center;padding:10px 0;margin-left:12px}
 .stream{margin:0 0 16px}.stream div{display:flex;flex-wrap:wrap;margin-bottom:4px}.ch{min-width:24px;height:32px;padding:0 3px;margin:0 -1px -1px 0;border:1px solid var(--line);background:#fff;font:400 1.0625rem/30px var(--mono);text-align:center}.ch.past{color:var(--soft);background:var(--wash)}.ch.good{background:#CFEBDA}.ch.sel{background:var(--mark);outline:2px solid var(--ink);outline-offset:-1px}
 .grow{margin:16px 0}.grow>div{display:grid;grid-template-columns:5.5em minmax(0,1fr) 8em;gap:12px;align-items:center;margin:6px 0}.grow .track{height:14px;border:0}.grow .track::after{display:none}
+.derive{margin:16px 0;padding-left:1.6em;max-width:68ch}.derive li{padding:8px 0;border-bottom:1px solid var(--grid)}.derive code{display:inline-block;min-width:15.5em;font:400 1rem/1.5 var(--mono);font-variant-ligatures:none}.derive span{color:var(--soft)}
+@media (max-width:600px){.derive code,.derive span{display:block}}
+.cases{margin:20px 0}.cases .marks td:last-child{white-space:normal}
 .fix{padding:32px 0 44px}.fix h2{margin-top:0}
 .line{display:inline-block;min-width:calc(100% - 3.6em);min-height:0;padding:0;margin:0;border:0;border-radius:3px;background:none;color:inherit;font:inherit;white-space:pre;text-align:left}.line:hover{background:#2F6350}.line:focus-visible{outline:2px solid var(--mark);outline-offset:-2px}.hot .line:hover{background:none}.code .spotted{background:#CFEBDA;color:var(--ink)}.code .spotted *,.code .spotted::before{color:var(--ink)}
 /* Bảng đối chiếu */

@@ -25,14 +25,14 @@ Trang web tĩnh giúp học sinh THPT Việt Nam làm quen và luyện lập tr�
 
 | Phần | Nội dung | Trạng thái |
 |---|---|---|
-| Trang chủ | 11 màn Bẻ Code (hiện 3 màn một lúc), giới thiệu 5 cửa, sổ dấu hiệu | Xong |
+| Trang chủ | 13 màn Bẻ Code (hiện 3 màn một lúc), giới thiệu 5 cửa, sổ dấu hiệu | Xong |
 | Bài mẫu | "Đoạn con có tổng K", đủ 5 cửa | Xong |
 | Chạy C++ | Clang trong trình duyệt, chấm theo subtask | Xong |
 | Chẩn đoán lỗi | Quá giờ, tràn số, lỗi chạy, lỗi cú pháp bằng tiếng Việt | Xong |
 | Hồ sơ tư duy, thử thách mỗi ngày | | Chưa làm |
 | Xuất/nhập tiến độ | Tải file JSON, nhập ở máy khác, hoàn tác | Xong |
 | Danh sách bài | Theo chặng, có trạng thái và bài nên làm tiếp | Xong |
-| Nội dung chặng 0 đến 7 | Xong cả ba chủ đề của chặng 0: C++ tối thiểu, vào/ra, tràn số. Đã có thử thách cuối chặng 0. Chặng 1 xong chủ đề độ phức tạp. Có sẵn 1 bài học ở chặng 2, 2 màn Bẻ Code ở chặng 4 | Đang làm |
+| Nội dung chặng 0 đến 7 | Xong cả ba chủ đề của chặng 0: C++ tối thiểu, vào/ra, tràn số. Đã có thử thách cuối chặng 0. Chặng 1 xong độ phức tạp và vét cạn, còn thử thách cuối chặng. Có sẵn 1 bài học ở chặng 2, 2 màn Bẻ Code ở chặng 4 | Đang làm |
 
 **5 cửa:** Hiểu đề, Đọc giới hạn, Chọn hướng, Viết code, Nhìn lại. Cửa sau mở khi qua cửa trước. Nút ở cửa 4 đang khóa cho phép vào thẳng phần viết code.
 
@@ -53,7 +53,7 @@ js/challenge.js          Khung thử thách cuối chặng: chạy thử, chỉ 
 js/compare.js            So output với đáp án, tìm dòng lệch đầu tiên
 js/card.js               Hiện thẻ ghi nhớ
 js/reference.js          Bảng đối chiếu Python và C++
-js/widgets/              Phần tương tác: pick-segments, race, prefix-scope, fill-in, int-ruler, cast-steps, pick-run, trace (chạy từng dòng, dùng được cho mọi bài duyệt một dãy), reader (xem từng lệnh đọc lấy ký tự nào), growth (đoán số bước tăng thế nào khi n gấp đôi)
+js/widgets/              Phần tương tác: pick-segments, race, prefix-scope, fill-in, int-ruler, cast-steps, pick-run, trace (chạy từng dòng, dùng được cho mọi bài duyệt một dãy), reader (xem từng lệnh đọc lấy ký tự nào), growth (đoán số bước tăng thế nào khi n gấp đôi), cases (kiểu vét cạn nào còn kịp với n này)
 js/list.js               Danh sách bài
 js/next.js               Bài nên làm tiếp, chữ trạng thái; dùng chung cho 3 trang
 js/break.js              Trò Bẻ Code, dùng chung cho mọi màn
@@ -165,7 +165,7 @@ Input mặc định phải làm code sai chạy **đúng**, để học sinh th�
 | `problem` | `makeTests()`, `subtasks`, `sample`, `starter`, `solution`; `describe(t)` mô tả test khi báo sai. Tùy chọn: `size(t)` là n của test, `slowHint`, `overflowHint`, `selfRead` khi học sinh tự đọc input, `revisit: { score, gate, text }` để hiện nút xem lại một cửa khi được đúng số điểm đó, và `ok(t)` trong mỗi subtask để kiểm tra ràng buộc |
 | `understand` | Cửa 1: `widget`, `params`, `after` (lời kết) |
 | `limits` | Cửa 2: `intro`, `widget`, `params`, `questions` |
-| `approach` | Cửa 3: `question`, `why`, `widget`, `params` |
+| `approach` | Cửa 3: `question`, `why` (`title`, `text`; tùy chọn `steps` là các bước biến đổi `[công thức, giải thích]`, `after`, `lab`), `widget`, `params` |
 | `tips` | Gợi ý ở cửa 4 |
 | `review` | Cửa 5: `level` (một màn Bẻ Code), `question` |
 
@@ -242,7 +242,7 @@ Máy không có `bits/stdc++.h` (macOS) thì script tự tạo bản thay thế 
 Bảng này được kiểm tra tự động trong `tests/trinh-duyet/cham-bai.spec.mjs`, đạt trên Chromium, WebKit và Firefox của Playwright. **Chưa thử:** Safari thật, điện thoại thật, GitHub Pages thật.
 
 **Kiểm tra trình duyệt** (`tests/trinh-duyet/`):
-- `cham-bai`: bảng trên. `bai-hoc`: đi hết 5 cửa, `id` sai, link cũ. `tien-do`: chuyển v1 sang v2, dữ liệu hỏng, xóa tiến độ. `trang-chu`: bẻ mọi màn. `xuat-nhap`: xuất, nhập, file hỏng, hoàn tác, hai tab. `danh-sach`: chặng, trạng thái, bài tiếp theo (dùng danh sách giả nhiều bài). `tran-so`, `luyen-tap`: bài học, bài luyện và thẻ ghi nhớ của chủ đề tràn số, và bài luyện của mọi chủ đề. `cpp-toi-thieu`: bài "Đợt nóng dài nhất". `vao-ra`: bài "Thủ khoa của lớp" và cách báo sai với output nhiều dòng. `do-phuc-tap`: bài "Hàng rào ngắn nhất". `thu-thach`: thử thách cuối chặng. `canh-bao`: cảnh báo cho người mới. Cách viết sai của bài luyện chỉ chạy trên Chromium, vì điểm không phụ thuộc trình duyệt.
+- `cham-bai`: bảng trên. `bai-hoc`: đi hết 5 cửa, `id` sai, link cũ. `tien-do`: chuyển v1 sang v2, dữ liệu hỏng, xóa tiến độ. `trang-chu`: bẻ mọi màn. `xuat-nhap`: xuất, nhập, file hỏng, hoàn tác, hai tab. `danh-sach`: chặng, trạng thái, bài tiếp theo (dùng danh sách giả nhiều bài). `tran-so`, `luyen-tap`: bài học, bài luyện và thẻ ghi nhớ của chủ đề tràn số, và bài luyện của mọi chủ đề. `cpp-toi-thieu`: bài "Đợt nóng dài nhất". `vao-ra`: bài "Thủ khoa của lớp" và cách báo sai với output nhiều dòng. `do-phuc-tap`: bài "Hàng rào ngắn nhất". `vet-can`: bài "Trăm trâu trăm cỏ". `thu-thach`: thử thách cuối chặng. `canh-bao`: cảnh báo cho người mới. Cách viết sai của bài luyện chỉ chạy trên Chromium, vì điểm không phụ thuộc trình duyệt.
 - Test nào cũng hỏng nếu trang có lỗi JavaScript, thiếu file, hoặc gọi ra ngoài.
 - Màn Bẻ Code mới cần thêm phản ví dụ nhỏ nhất vào `PHA` trong `trang-chu.spec.mjs`.
 - Chạy 3 luồng và không tự chạy lại. Máy đang bận có thể gây quá giờ giả.
@@ -284,7 +284,7 @@ Mỗi chủ đề gồm 1 bài học tương tác, 4 bài luyện, 2 màn Bẻ C
   - [x] Chặng 0: vào/ra (chưa có đọc ghi file, để sang chặng 7)
   - [x] Chặng 0: tràn số
   - [x] Chặng 1: độ phức tạp
-  - [ ] Chặng 1: vét cạn
+  - [x] Chặng 1: vét cạn (bằng vòng lặp, bit và `next_permutation`; đệ quy quay lui để ở chặng 4)
   - [ ] Chặng 2: sắp xếp; tổng tiền tố (đã có 1 bài học); hai con trỏ
   - [x] Thử thách cuối chặng 0
   - [ ] Thử thách cuối chặng 1, 2

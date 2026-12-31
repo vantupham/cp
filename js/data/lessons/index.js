@@ -5,6 +5,7 @@
 const cpp = id => () => import('./luyen-cpp.js').then(m => ({ lesson: m.practices[id] }));
 const vaoRa = id => () => import('./luyen-vao-ra.js').then(m => ({ lesson: m.practices[id] }));
 const doPhucTap = id => () => import('./luyen-do-phuc-tap.js').then(m => ({ lesson: m.practices[id] }));
+const vetCan = id => () => import('./luyen-vet-can.js').then(m => ({ lesson: m.practices[id] }));
 const tranSo = id => () => import('./luyen-tran-so.js').then(m => ({ lesson: m.practices[id] }));
 export const lessons = [
   { id: 'dot-nong', title: 'Đợt nóng dài nhất', stage: 0, summary: 'Biến, if, vòng lặp và vector trong C++, qua một bài đếm ngày nóng liên tiếp.', load: () => import('./dot-nong.js') },
@@ -28,6 +29,11 @@ export const lessons = [
   { id: 'nhieu-nguyen-to', title: 'Nhiều số nguyên tố', stage: 1, kind: 'practice', summary: 'Có 1.000 câu hỏi thì số bước cũng nhân lên 1.000.', load: doPhucTap('nhieu-nguyen-to') },
   { id: 'xep-hang', title: 'Xếp hàng mua vé', stage: 1, kind: 'practice', summary: 'Một dòng code có thể giấu cả triệu bước.', load: doPhucTap('xep-hang') },
   { id: 'ghe-da-ngoi', title: 'Ghế đã ngồi', stage: 1, kind: 'practice', summary: 'Đánh dấu bằng mảng thay vì tìm lại từ đầu.', load: doPhucTap('ghe-da-ngoi') },
+  { id: 'tram-trau', title: 'Trăm trâu trăm cỏ', stage: 1, summary: 'Thử hết mọi cách chia, rồi bớt dần số vòng lặp từ ba xuống một.', load: () => import('./tram-trau.js') },
+  { id: 'tam-giac', title: 'Ba que thành tam giác', stage: 1, kind: 'practice', summary: 'Thử mọi bộ ba, mỗi bộ đúng một lần.', load: vetCan('tam-giac') },
+  { id: 'chia-keo', title: 'Chia kẹo', stage: 1, kind: 'practice', summary: 'Thử mọi tập con: 20 gói chỉ có khoảng 1 triệu cách chia.', load: vetCan('chia-keo') },
+  { id: 'tham-ban', title: 'Đường đi thăm bạn', stage: 1, kind: 'practice', summary: 'Thử mọi thứ tự, vì đi tới nhà gần nhất chưa chắc đã ngắn nhất.', load: vetCan('tham-ban') },
+  { id: 'hai-den', title: 'Hai ngọn đèn', stage: 1, kind: 'practice', summary: 'Vét cạn phải biết nhảy bao xa và lúc nào thì dừng.', load: vetCan('hai-den') },
   { id: 'doan-con-tong-k', title: 'Đoạn con có tổng K', stage: 2, summary: 'Đếm đoạn con có tổng bằng K, với 200.000 số có cả số âm.', load: () => import('./doan-con-tong-k.js') }
 ];
 export const lessonUrl = id => `bai-hoc.html?id=${encodeURIComponent(id)}`;

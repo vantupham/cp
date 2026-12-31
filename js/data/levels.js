@@ -39,6 +39,12 @@ const TOI_DA = 100; // số bước tối đa ở màn so-nguyen-to
 function thuUoc(n) { let b = 0; for (let i = 2; i < n; i++) { if (++b > TOI_DA) return { b, ra: 'QUA GIO' }; if (n % i === 0) return { b, ra: 'KHONG' }; } return { b, ra: 'CO' }; }
 function xepChen(v) { const a = [...v]; let b = 0; for (let i = 1; i < a.length; i++) for (let j = i; j > 0 && a[j - 1] > a[j]; j--) { [a[j - 1], a[j]] = [a[j], a[j - 1]]; b++; } return { b, a }; }
 
+// Màn chia-hai-phan: greedy() làm như code, bestSplit() thử mọi cách chia. Trả về hai phần.
+function greedy(v) { const p = [[], []], t = [0, 0]; for (const x of [...v].sort((a, b) => b - a)) { const k = t[0] <= t[1] ? 0 : 1; p[k].push(x); t[k] += x; } return p; }
+const sum = a => a.reduce((s, x) => s + x, 0), lech = ([a, b]) => Math.abs(sum(a) - sum(b));
+function bestSplit(v) { let best = [v, []]; for (let m = 0; m < 1 << v.length; m++) { const p = [v.filter((_, i) => m >> i & 1), v.filter((_, i) => !(m >> i & 1))]; if (lech(p) < lech(best)) best = p; } return best; }
+const viet = ([a, b]) => `${a.join(' + ') || 0} và ${b.join(' + ') || 0}`;
+
 export const levels = [
   {
     id: 'so-lon-nhat', stage: 0, title: 'Số lớn nhất', tag: 'Khởi động',
@@ -273,6 +279,57 @@ else for (int x : a) cout << x << " ";`,
     why: 'Với dãy giảm dần, số thứ hai đổi chỗ 1 lần, số thứ ba 2 lần, số thứ n là n - 1 lần. Tổng cộng n(n - 1)/2 lần: với 7 số đã là 21, với 200.000 số là 20 tỷ.',
     fix: 'Dùng sort(a.begin(), a.end()). Hàm này cần khoảng n log n bước với mọi dãy.',
     sign: 'Đo tốc độ của code sắp xếp: thử dãy tăng dần, giảm dần và dãy toàn số bằng nhau.'
+  },
+  {
+    id: 'dem-bo-ba', stage: 1, title: 'Đếm bộ ba', tag: 'Vét cạn',
+    task: 'Cho một dãy số. Đếm số cách chọn ba số ở ba vị trí khác nhau có tổng bằng S. Đổi thứ tự ba vị trí thì vẫn là một cách.',
+    rules: '3 đến 10 số, mỗi số từ −20 đến 20. S từ −60 đến 60',
+    fields: [{ key: 'a', label: 'Dãy số của bạn', value: '1 2 3 4' }, { key: 's', label: 'Tổng S', value: '6', small: true }],
+    parse: f => { const a = list(f.a, { min: 3, max: 10, lo: -20, hi: 20 }), s = nums(f.s); return typeof a === 'string' ? { error: a } : !s || s.length !== 1 || Math.abs(s[0]) > 60 ? { error: 'S phải là một số nguyên từ -60 đến 60.' } : { a, S: s[0] }; },
+    wrong: ({ a, S }) => { let r = 0; for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) for (let k = j; k < a.length; k++) if (a[i] + a[j] + a[k] === S) r++; return r; },
+    right: ({ a, S }) => { let r = 0; for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) for (let k = j + 1; k < a.length; k++) if (a[i] + a[j] + a[k] === S) r++; return r; },
+    stdin: ({ a, S }) => `${a.length} ${S}\n${a.join(' ')}\n`,
+    size: ({ a }) => a.length, unit: 'số', par: 3,
+    cpp: `int n, S;
+cin >> n >> S;
+vector<int> a(n);
+for (int i = 0; i < n; i++) cin >> a[i];
+int dem = 0;
+for (int i = 0; i < n; i++)
+    for (int j = i + 1; j < n; j++)
+        for (int k = j; k < n; k++)
+            if (a[i] + a[j] + a[k] == S) dem++;
+cout << dem;`,
+    hints: ['So ba vòng lặp với nhau. Vòng nào bắt đầu khác hai vòng kia?', 'k có thể bằng j. Khi đó a[j] được cộng mấy lần?', 'Chọn S bằng một số cộng với hai lần số đứng sau nó.'],
+    why: 'Vòng k bắt đầu từ j chứ không phải j + 1, nên code đếm cả trường hợp dùng một số hai lần.',
+    fix: 'Cho k bắt đầu từ j + 1.',
+    sign: 'Chọn các vị trí khác nhau: mỗi vòng lặp bắt đầu ngay sau vòng ngoài nó, i < j < k.'
+  },
+  {
+    id: 'chia-hai-phan', stage: 1, title: 'Chia hai phần', tag: 'Vét cạn',
+    task: 'Chia các gói kẹo thành hai phần sao cho chênh lệch nhỏ nhất. Code xét từ gói lớn đến gói nhỏ, luôn bỏ vào phần đang ít hơn. In ra chênh lệch.',
+    rules: '1 đến 8 gói, mỗi gói từ 1 đến 50 viên',
+    fields: [{ key: 'v', label: 'Số kẹo của từng gói', value: '8 7 6 5' }],
+    parse: f => { const v = list(f.v, { max: 8, lo: 1, hi: 50 }); return typeof v === 'string' ? { error: v } : { v }; },
+    wrong: ({ v }) => lech(greedy(v)), right: ({ v }) => lech(bestSplit(v)),
+    stdin: ({ v }) => `${v.length}\n${v.join(' ')}\n`,
+    size: ({ v }) => v.length, unit: 'gói', par: 5,
+    detail: ({ v }) => { const g = greedy(v), b = bestSplit(v); return [`Code chia: ${viet(g)}.`, ...(lech(b) < lech(g) ? [`Có thể chia: ${viet(b)}.`] : [])]; },
+    cpp: `int n;
+cin >> n;
+vector<int> a(n);
+for (int i = 0; i < n; i++) cin >> a[i];
+sort(a.rbegin(), a.rend());
+int p = 0, q = 0;
+for (int x : a) {
+    if (p <= q) p += x;
+    else q += x;
+}
+cout << abs(p - q);`,
+    hints: ['Hai gói lớn nhất luôn bị tách ra hai bên. Có khi nào chúng nên nằm cùng một bên?', 'Với 4 gói trở xuống, cách này luôn đúng. Hãy thử 5 gói.', 'Tìm hai gói bằng nhau có tổng bằng tổng của ba gói nhỏ hơn.'],
+    why: 'Code tách hai gói lớn nhất ra hai bên và không bao giờ xét lại. Có khi để chúng cùng một bên mới cân.',
+    fix: 'Với ít gói, thử mọi cách chia: n gói có 2 mũ n cách. Khi n tới 20, đó mới là khoảng 1 triệu cách.',
+    sign: 'Cách làm "mỗi bước chọn cái có vẻ tốt nhất" chưa được chứng minh: so với vét cạn trên dữ liệu nhỏ.'
   },
   {
     id: 'doi-tien', stage: 4, title: 'Đổi tiền', tag: 'Tham lam',

@@ -25,8 +25,9 @@ test('mỗi lỗi hay gặp có lời nhắc đúng dòng', async ({ page }) => 
   await nut.click(); await expect(nut).toBeEnabled(); await expect(kq.locator('.warns')).toHaveCount(0);
 });
 
-test('khung ban đầu và lời giải mẫu của mọi bài không bị cảnh báo', async ({ page }) => {
-  const code = []; for (const l of lessons) { const { lesson } = await l.load(); for (const { problem: p } of lesson.programs || [lesson]) code.push([l.id + ', khung', p.starter], [l.id + ', lời giải', p.solution]); }
+// Chia nhóm 5 bài để mỗi test không vượt giới hạn thời gian khi số bài tăng.
+for (let i = 0; i < lessons.length; i += 5) test(`khung ban đầu và lời giải mẫu không bị cảnh báo: bài ${i + 1} đến ${Math.min(i + 5, lessons.length)}`, async ({ page }) => {
+  const code = []; for (const l of lessons.slice(i, i + 5)) { const { lesson } = await l.load(); for (const { problem: p } of lesson.programs || [lesson]) code.push([l.id + ', khung', p.starter], [l.id + ', lời giải', p.solution]); }
   await page.goto('css/style.css');
   const loi = await page.evaluate(async code => { const { compile, readWarnings } = await import('/cp/js/runner.js'), o = []; for (const [ten, c] of code) { const r = await compile(c); if (!r.ok || readWarnings(r.log).length) o.push(ten + ': ' + r.log); } return o; }, code);
   expect(loi).toEqual([]);

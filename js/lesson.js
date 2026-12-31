@@ -73,7 +73,7 @@ function gate3(box) {
   const reveal = () => {
     if (foot.childNodes.length) return;
     const lab = h('div'), end = h('div');
-    foot.append(h('h3', {}, why.title), h('p', {}, why.text), h('h3', {}, why.lab || 'Xem từng bước'), lab, end);
+    foot.append(h('h3', {}, why.title), h('p', {}, why.text), why.steps && h('ol', { class: 'derive' }, why.steps.map(([eq, note]) => h('li', {}, h('code', {}, eq), h('span', {}, note)))), why.after && h('p', {}, why.after), h('h3', {}, why.lab || 'Xem từng bước'), lab, end);
     widget(lab, params); pass(2, end);
   };
   box.append(choice(question.q, question.options, reveal), foot);
