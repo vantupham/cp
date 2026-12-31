@@ -1,5 +1,6 @@
 // Viết và chấm C++ ngay trong trình duyệt, dùng chung cho mọi bài.
 import { h, codeBlock, fmt } from './dom.js';
+import { same, firstDiff } from './compare.js';
 import { compile, run, readErrors, readWarnings, explainCrash, progress } from './runner.js';
 
 const remark = (t, bad) => h('p', { class: 'remark' + (bad ? ' bad' : '') }, t);
@@ -11,7 +12,7 @@ export function mountJudge(box, { problem, tips, code, save, onFull, extra, goTo
   const { makeTests, subtasks, sample, starter, solution, size, describe, slowHint = SLOW, overflowHint = OVERFLOW, selfRead, revisit } = problem;
   let warns = [], busy = false, tries = 0, hint = 0, ed;
   const host = h('div', { class: 'editor' }), out = h('div', { class: 'result', 'aria-live': 'polite' }), foot = h('div');
-  const mine = h('textarea', { id: 'own', rows: 2, spellcheck: 'false' }); mine.value = sample.stdin.trim();
+  const mine = h('textarea', { id: 'own', rows: Math.min(8, Math.max(2, sample.stdin.trim().split('\n').length)), spellcheck: 'false' }); mine.value = sample.stdin.trim();
   const bRun = h('button', { type: 'button', class: 'quiet', onclick: () => job(tryRun) }, 'Chạy với input này'), bJudge = h('button', { type: 'button', onclick: () => job(judge) }, 'Nộp bài');
   const load = h('div', { class: 'load', hidden: true }, h('p', {}), h('progress', { max: 1, value: 0, 'aria-label': 'Tiến độ tải trình biên dịch' }));
   progress.listener = v => { load.hidden = false; load.firstChild.textContent = `Đang chuẩn bị trình biên dịch C++: ${Math.round(v * 100)}%. Chỉ phải tải một lần.`; load.lastChild.value = v; };
@@ -38,7 +39,7 @@ export function mountJudge(box, { problem, tips, code, save, onFull, extra, goTo
     if (r.status === 'tle') return out.replaceChildren(remark('Chạy quá 3 giây nên đã dừng.', true), h('p', {}, 'Kiểm tra xem có vòng lặp nào không bao giờ kết thúc không.'));
     if (r.status === 're') return out.replaceChildren(remark('Chương trình dừng giữa chừng.', true), h('p', {}, explainCrash(r)));
     out.replaceChildren(h('p', {}, `Chương trình in ra, sau ${Math.round(r.ms)} mili giây:`), h('pre', {}, r.stdout.slice(0, 2000) || '(không in gì)'),
-      mine.value.trim() === sample.stdin.trim() ? h('p', {}, r.stdout.trim() === sample.want ? 'Khớp với ví dụ. Nộp thử xem.' : `Ví dụ này cần in ra ${sample.want}.`) : '');
+      mine.value.trim() === sample.stdin.trim() ? h('div', {}, same(r.stdout, sample.want) ? h('p', {}, 'Khớp với ví dụ. Nộp thử xem.') : sample.want.includes('\n') ? [h('p', {}, 'Ví dụ này cần in ra:'), h('pre', {}, sample.want)] : h('p', {}, `Ví dụ này cần in ra ${sample.want}.`)) : '');
   }
   async function judge() {
     warns = []; const src = ed.get(), m = await build(); if (!m) return; tries++;
@@ -53,7 +54,7 @@ export function mountJudge(box, { problem, tips, code, save, onFull, extra, goTo
     for (let i = 0; i < tests.length; i++) {
       if (tests.some((t, j) => j < i && t.sub === tests[i].sub && marks[j] !== 'ok')) { marks[i] = 'skip'; draw(); continue; }
       const r = await run(m, tests[i].stdin);
-      marks[i] = r.status !== 'ok' ? r.status : r.stdout.trim() === tests[i].want ? 'ok' : 'wa';
+      marks[i] = r.status !== 'ok' ? r.status : same(r.stdout, tests[i].want) ? 'ok' : 'wa';
       if (marks[i] !== 'ok' && !bad) bad = { i, r };
       draw();
     }
@@ -67,8 +68,11 @@ export function mountJudge(box, { problem, tips, code, save, onFull, extra, goTo
     if (bad.r.status === 'tle') say.append(h('p', {}, `${size ? `Với n = ${fmt(size(t))}` : describe(t)}, code chạy quá 3 giây. ${slowHint}`));
     else if (bad.r.status === 're') say.append(h('p', {}, explainCrash(bad.r)));
     else {
-      say.append(h('p', {}, `${describe(t)}: cần ${/^-?\d+$/.test(t.want) ? fmt(t.want) : t.want}, code in ra ${bad.r.stdout.trim().slice(0, 60) || 'không gì cả'}.`));
-      const o = await compile(src, { overflow: true });
+      const d = firstDiff(bad.r.stdout, t.want), cut = s => (s.length > 60 ? s.slice(0, 60) + '…' : s);
+      if (d.layout) say.append(h('p', {}, `${describe(t)}: các giá trị in ra đều đúng, nhưng sai chỗ xuống dòng hoặc dấu cách. ${t.want.includes('\n') ? `Output cần đúng ${t.want.split('\n').length} dòng.` : ''}`));
+      else if (d.want === undefined) say.append(h('p', {}, `${describe(t)}: output chỉ có ${d.line - 1} dòng, code in thừa dòng "${cut(d.got)}".`));
+      else say.append(h('p', {}, `${describe(t)}: ${d.many ? `ở dòng ${d.line} của output, ` : ''}cần ${/^-?\d+$/.test(d.want) ? fmt(d.want) : cut(d.want)}, code in ra ${d.got === undefined ? 'không gì cả' : cut(d.got) || 'một dòng trống'}.`));
+      const o = d.layout ? {} : await compile(src, { overflow: true });
       if (o.ok) { const r2 = await run(o.wasm, t.stdin, 6000); 
         // cin đọc số quá lớn vào int thì ra 2147483647, bản dò không thấy.
         const big = (t.stdin.match(/\d{10,}/g) || []).find(x => Number(x) > 2147483647);

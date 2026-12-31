@@ -6,6 +6,12 @@ export const cards = [
     ['Muốn kiểm tra x nằm giữa 1 và 5, viết 1 < x < 5 được không?', 'Không. C++ so sánh từng cặp từ trái sang, nên nghĩa khác hẳn Python. Viết 1 < x && x < 5.'],
     ['int s; rồi dùng ngay s += x; thì s bắt đầu từ mấy?', 'Không biết trước được. Biến int khai báo trong hàm không tự bằng 0. Viết int s = 0;']
   ] },
+  { lesson: 'thu-khoa', title: 'Vào và ra', items: [
+    ['Đọc n bằng cin >> rồi đọc tên bằng getline. Thiếu gì ở giữa?', 'cin.ignore(). cin >> để lại dấu xuống dòng, và getline sẽ lấy phải một dòng rỗng.'],
+    ['Không biết trước có bao nhiêu số thì đọc thế nào?', 'while (cin >> x) { ... }. Đừng dùng while (!cin.eof()), vì nó thường chạy thừa một lần.'],
+    ['In số thực x với đúng 2 chữ số sau dấu chấm?', 'cout << fixed << setprecision(2) << x; Thiếu fixed thì số chữ số tính cả phần nguyên.'],
+    ['Khi nào nên dùng "\\n" thay cho endl?', 'Khi in nhiều dòng. endl ép ghi ra ngay ở mỗi dòng nên chậm. Trên trang này gần như không thấy khác, nhưng ở LQDOJ hay VNOJ, in hàng trăm nghìn dòng bằng endl có thể quá giờ. Khi đọc nhiều số, thêm ios::sync_with_stdio(false); cin.tie(nullptr); ở đầu main.']
+  ] },
   { lesson: 'tong-tien', title: 'Tràn số', items: [
     ['int và long long chứa được tới khoảng bao nhiêu?', 'int tới khoảng 2,1 tỷ. long long tới khoảng 9,2 tỷ tỷ, tức 9,2 × 10¹⁸.'],
     ['a và b là int, đều bằng 100.000. long long s = a * b; có tràn không?', 'Có. int nhân int được tính bằng int, rồi mới cất vào s. Sửa thành (long long)a * b.'],

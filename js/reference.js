@@ -3,7 +3,11 @@ import { h } from './dom.js';
 const ROWS = [
   ['n = int(input())', 'int n;\ncin >> n;'],
   ['a = list(map(int, input().split()))', 'vector<int> a(n);\nfor (int &x : a) cin >> x;'],
+  ['s = input()', 'string s;\ngetline(cin, s);', 'Nếu ngay trước đó có cin >>, gọi cin.ignore() trước.'],
+  ['for _ in range(int(input())):', 'int t;\ncin >> t;\nwhile (t--) { }'],
+  ['for s in sys.stdin:', 'while (cin >> x) { }', 'C++ đọc từng số, không đọc từng dòng.'],
   ['print(x)', 'cout << x << "\\n";'],
+  ['print(f"{x:.2f}")', 'cout << fixed\n     << setprecision(2) << x;'],
   ['if x > 0 and y > 0:', 'if (x > 0 && y > 0) { }'],
   ['elif x == 0 or y == 0:', 'else if (x == 0 || y == 0) { }'],
   ['for i in range(n):', 'for (int i = 0; i < n; i++) { }'],

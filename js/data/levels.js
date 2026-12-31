@@ -22,6 +22,19 @@ function pickEnd(v) {
   return got;
 }
 
+// Chạy lại code của màn co-so-am trên dãy số đọc được: got là output, lost là các bộ mà code đọc n từ số còn sót: [bộ, n].
+function breakEarly({ v }) {
+  const s = v.flatMap(a => [a.length, ...a]), got = [], lost = []; let p = 0, start = 0; // start: chỗ bộ t thật sự bắt đầu
+  for (let t = 0; t < v.length; t++) {
+    const at = p, n = p < s.length ? s[p++] : 0; let am = false;
+    if (at !== start) lost.push([t + 1, n]);
+    start += v[t].length + 1;
+    for (let i = 0; i < n && p < s.length; i++) if (s[p++] < 0) { am = true; break; }
+    got.push(am ? 'CO' : 'KHONG');
+  }
+  return { got: got.join(' '), lost };
+}
+
 export const levels = [
   {
     id: 'so-lon-nhat', stage: 0, title: 'Số lớn nhất', tag: 'Khởi động',
@@ -97,6 +110,63 @@ cout << nhi;`,
     why: 'Code chỉ xét các số lớn hơn nhat. Số đứng sau số lớn nhất không bao giờ được so với nhi.',
     fix: 'Thêm nhánh: else if (x > nhi) nhi = x.',
     sign: 'Giữ hai kỷ lục cùng lúc: thử dãy giảm dần và dãy có số bằng nhau.'
+  },
+  {
+    id: 'dem-tu', stage: 0, title: 'Đếm từ', tag: 'Vào/ra',
+    task: 'Cho một dòng chữ. Đếm xem dòng có bao nhiêu từ. Từ là một nhóm ký tự liền nhau không chứa dấu cách.',
+    rules: '1 đến 40 ký tự, gồm chữ, số và dấu cách, có ít nhất một từ',
+    fields: [{ key: 's', label: 'Dòng chữ của bạn', value: 'hoc lap trinh' }],
+    parse: ({ s }) => (!/^[\p{L}\p{N} ]*$/u.test(s) ? { error: 'Chỉ dùng chữ cái, chữ số và dấu cách.' } : !s.trim() ? { error: 'Cần ít nhất một từ.' } : [...s].length > 40 ? { error: 'Không quá 40 ký tự.' } : { s }),
+    wrong: ({ s }) => s.split(' ').length,
+    right: ({ s }) => s.split(' ').filter(Boolean).length,
+    stdin: ({ s }) => s + '\n',
+    size: ({ s }) => [...s].length, unit: 'ký tự', par: 2,
+    detail: ({ s }) => [`Dòng bạn nhập, với ␣ là dấu cách: ${s.replaceAll(' ', '␣')}`],
+    cpp: `string s;
+getline(cin, s);
+int dem = 1;
+for (char c : s)
+    if (c == ' ') dem++;
+cout << dem;`,
+    hints: ['Code đếm từ, hay đếm một thứ khác rồi suy ra số từ?', 'Có phải dấu cách nào cũng nằm giữa đúng hai từ không?', 'Thử đặt dấu cách ở đầu hoặc cuối dòng, hoặc hai dấu cách liền nhau.'],
+    why: 'Code đếm dấu cách rồi cộng 1. Cách này chỉ đúng khi giữa hai từ có đúng một dấu cách, và không có dấu cách thừa ở đầu hay cuối dòng.',
+    fix: 'Đọc từng từ: string w; while (cin >> w) dem++; với dem bắt đầu từ 0. cin >> tự bỏ qua mọi dấu cách thừa.',
+    sign: 'Tách từ bằng cách đếm dấu cách: thử hai dấu cách liền nhau và dấu cách ở cuối dòng.'
+  },
+  {
+    id: 'co-so-am', stage: 0, title: 'Có số âm không', tag: 'Vào/ra',
+    task: 'Có nhiều dãy số. Với mỗi dãy, in CO nếu dãy có số âm, KHONG nếu không có.',
+    rules: '1 đến 5 dãy, mỗi dãy 1 đến 6 số, mỗi số từ −100 đến 100. Số dãy t và độ dài n của từng dãy được thêm tự động',
+    fields: [{ key: 'v', label: 'Mỗi dòng một dãy', value: '3 8 5\n4 -2', lines: true }],
+    parse: f => {
+      const l = f.v.trim().split('\n'), v = []; if (l.length > 5) return { error: 'Không quá 5 dãy.' };
+      for (const [i, x] of l.entries()) { const a = list(x, { max: 6, lo: -100, hi: 100 }); if (typeof a === 'string') return { error: `Dòng ${i + 1}: ${a}` }; v.push(a); }
+      return { v };
+    },
+    wrong: p => breakEarly(p).got,
+    right: ({ v }) => v.map(a => (a.some(x => x < 0) ? 'CO' : 'KHONG')).join(' '),
+    stdin: ({ v }) => `${v.length}\n${v.map(a => `${a.length}\n${a.join(' ')}\n`).join('')}`,
+    size: ({ v }) => v.flat().length, unit: 'số', par: 3,
+    detail: p => breakEarly(p).lost.map(([i, n]) => `Ở dãy ${i}, code lấy n = ${n} từ một số còn sót, không phải từ độ dài thật của dãy.`),
+    cpp: `int t;
+cin >> t;
+while (t--) {
+    int n = 0, x = 0;
+    bool am = false;
+    cin >> n;
+    for (int i = 0; i < n; i++) {
+        cin >> x;
+        if (x < 0) {
+            am = true;
+            break;
+        }
+    }
+    cout << (am ? "CO" : "KHONG") << " ";
+}`,
+    hints: ['break dừng vòng lặp. Những số chưa đọc của dãy đó đi đâu?', 'Lệnh cin >> n của dãy sau sẽ gặp số nào trước tiên?', 'Đặt số âm ở đầu dãy thứ nhất, sau nó còn số khác. Dãy thứ hai cũng có số âm.'],
+    why: 'break bỏ dở việc đọc. Các số còn lại vẫn nằm trong input, nên dãy sau đọc nhầm chúng thành n của mình.',
+    fix: 'Bỏ break để đọc hết dãy, hoặc đọc cả dãy vào vector trước rồi mới xét.',
+    sign: 'Nhiều bộ dữ liệu mà có break hay return khi đang đọc: phần chưa đọc sẽ lẫn sang bộ sau.'
   },
   {
     id: 'trung-binh', stage: 0, title: 'Trung bình cộng', tag: 'Tràn số',

@@ -41,7 +41,7 @@ test('tổng tiền: đi hết 5 cửa', async ({ page }) => {
   const the = c5.locator('.card'); await expect(the.locator('details')).toHaveCount(4); await expect(the.getByText('9,2 tỷ tỷ')).toBeHidden();
   await the.locator('summary').first().click(); await expect(the.getByText('9,2 tỷ tỷ')).toBeVisible();
   await page.reload(); await expect(the).toBeVisible();
-  await page.goto('./'); await expect(page.locator('#cards .card')).toHaveCount(2); await expect(page.locator('#cards .card').last()).toContainText('Thẻ ghi nhớ: Tràn số');
+  await page.goto('./'); await expect(page.locator('#cards .card')).toHaveCount(3); await expect(page.locator('#cards .card').last()).toContainText('Thẻ ghi nhớ: Tràn số');
   await expect(page.locator('#lesson-link')).toHaveText('Vào bài luyện'); await expect(page.locator('#lesson-summary')).toContainText('Bài luyện "Đổi ngày ra mili giây".');
   expect((await doc(page, V2)).lessons['tong-tien'].done).toBe(true);
 });

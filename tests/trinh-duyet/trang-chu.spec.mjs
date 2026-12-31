@@ -5,6 +5,8 @@ const PHA = {
   'so-lon-nhat': { a: '-5' },
   'dem-so-le': { a: '-7' },
   'so-lon-nhi': { a: '5 3' },
+  'dem-tu': { s: 'a ' },
+  'co-so-am': { v: '-1 1\n-1' },
   'trung-binh': { a: '1000000000 1000000000 1000000000' },
   'bat-tay': { n: '46342' },
   'doi-tien': { c: '1 3 4', s: '6' },
@@ -25,6 +27,7 @@ test('bẻ hết các màn, sổ dấu hiệu đầy dần', async ({ page }) =>
     await page.getByRole('button', { name: 'Chạy thử' }).click();
     await expect(kq).toContainText('Bẻ được rồi, sau 2 lần thử!');
     await expect(kq).toContainText('Phản ví dụ gọn nhất có thể');
+    if (l.id === 'co-so-am') await expect(kq).toContainText('Ở dãy 2, code lấy n = 1 từ một số còn sót');
     await expect(page.locator('#book li')).toHaveCount(i + 1);
     await expect(page.locator('#book')).toContainText(l.sign);
   }

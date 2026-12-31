@@ -2,7 +2,8 @@
 import { test, expect, datTienDo, doc, baiV2, nop, V2 } from './chung.mjs';
 import { practices as tranSo } from '../../js/data/lessons/luyen-tran-so.js';
 import { practices as cpp } from '../../js/data/lessons/luyen-cpp.js';
-const practices = { ...cpp, ...tranSo };
+import { practices as vaoRa } from '../../js/data/lessons/luyen-vao-ra.js';
+const practices = { ...cpp, ...vaoRa, ...tranSo };
 const viet = (id, code) => { const s = practices[id].problem.starter, r = s.replace('    // Viết phần của bạn ở đây\n', `    ${code}\n`); if (r === s) throw new Error('Không thấy chỗ viết code'); return r; };
 const kq = page => page.locator('#cua-2 .result');
 async function cham(page, id, code, diem) {
@@ -22,7 +23,20 @@ for (const [id, { problem, after }] of Object.entries(practices))
 const cheo = (kieu, l, r) => `${kieu} x = ${l}, y = ${r}; cout << (x < y ? "<" : x > y ? ">" : "=");`;
 const kiem = (dk, dau = 'ok = false') => `bool ok = true; for (int i = 0; i < n; i++) if (${dk}) ${dau}; cout << (ok ? "YES" : "NO");`;
 const capS = j => `int dem = 0; for (int i = 0; i < n; i++) for (int j = ${j}; j < n; j++) if (a[i] + a[j] == S) dem++; cout << dem;`;
+const nhietDo = (truoc, trong, cuoi) => `int t; cin >> t; ${truoc} while (t--) { int n; cin >> n; ${trong} for (int i = 0; i < n; i++) { int x; cin >> x; a = max(a, x); b = min(b, x); } cout << a - b${cuoi}; }`;
+const diemTB = ra => `int n; cin >> n; int tong = 0; for (int i = 0; i < n; i++) { int x; cin >> x; tong += x; } ${ra}`;
+const quy = than => `int q; cin >> q; int quy = 0; while (q--) { ${than} }`;
 for (const [id, ten, code, diem, bao] of [
+  ['chenh-lech', 'quên đặt lại biến', nhietDo('int a = -100, b = 100;', '', ' << "\\n"'), 40, 'ở dòng 2 của output, cần 1, code in ra 13.'],
+  ['chenh-lech', 'quên xuống dòng', nhietDo('', 'int a = -100, b = 100;', ''), 40, 'sai chỗ xuống dòng hoặc dấu cách. Output cần đúng 2 dòng.'],
+  ['chenh-lech', 'in cách nhau dấu cách', nhietDo('', 'int a = -100, b = 100;', ' << " "'), 40, 'Output cần đúng 2 dòng.'],
+  ['chenh-lech', 'nóng nhất bắt đầu từ 0', nhietDo('', 'int a = 0, b = 100;', ' << "\\n"'), 0, 'nhiệt độ -5, -9: cần 4, code in ra 9.'],
+  ['doc-den-het', 'dùng eof', 'int x, d = 0, s = 0; while (!cin.eof()) { cin >> x; d++; s += x; } cout << d << " " << s;', 0, 'Input 5 7: cần 2 12, code in ra 3'],
+  ['doc-den-het', 'chỉ đọc một dòng', 'string l; getline(cin, l); stringstream in(l); int x, d = 0, s = 0; while (in >> x) { d++; s += x; } cout << d << " " << s;', 40, 'Input 4 7 ⏎ -1 2 3: cần 5 15, code in ra 2 11.'],
+  ['diem-trung-binh', 'chia hai số int', diemTB('double tb = tong / n; cout << fixed << setprecision(2) << tb;'), 40, 'Điểm 8, 9, 9: cần 8.67, code in ra 8.00.'],
+  ['diem-trung-binh', 'quên fixed', diemTB('cout << setprecision(2) << (double)tong / n;'), 0, 'Điểm 7, 8, 9: cần 8.00, code in ra 8.'],
+  ['so-quy', 'lệnh nào cũng đọc x', quy('string l; int x; cin >> l >> x; if (l == "HOI") cout << quy << "\\n"; else if (l == "THU") quy += x; else quy -= x;'), 40, 'Các lệnh THU 50, HOI, CHI 20, THU 5, HOI: ở dòng 2 của output, cần 35'],
+  ['so-quy', 'chỉ in số cuối cùng', quy('string l; cin >> l; if (l != "HOI") { int x; cin >> x; quy += l == "THU" ? x : -x; }') + ' cout << quy;', 40, 'cần 50, code in ra 35.'],
   ['nam-nhuan', 'chỉ xét chia hết cho 4', 'cout << (y % 4 == 0 ? "YES" : "NO");', 40, 'Năm 1900: cần NO, code in ra YES.'],
   ['nam-nhuan', 'quên ngoại lệ 400', 'cout << (y % 4 == 0 && y % 100 != 0 ? "YES" : "NO");', 70, 'Năm 2000: cần YES, code in ra NO.'],
   ['tong-chu-so', 'đọc vào int', 'int x; cin >> x; int s = 0; while (x > 0) { s += x % 10; x /= 10; } cout << s;', 40, 'Kiểm tra biến đọc input.'],
