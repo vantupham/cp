@@ -3,6 +3,8 @@ import { levels } from '../../js/data/levels.js';
 // Phản ví dụ nhỏ nhất của từng màn. Màn mới phải thêm vào đây.
 const PHA = {
   'so-lon-nhat': { a: '-5' },
+  'trung-binh': { a: '1000000000 1000000000 1000000000' },
+  'bat-tay': { n: '46342' },
   'doi-tien': { c: '1 3 4', s: '6' },
   'chon-hoat-dong': { v: '1 6\n6 11\n5 7' },
 };
@@ -25,7 +27,7 @@ test('bẻ hết các màn, sổ dấu hiệu đầy dần', async ({ page }) =>
   }
   expect(Object.keys((await doc(page, V2)).broken)).toEqual(levels.map(l => l.id));
   await page.getByRole('link', { name: 'Giải trọn một bài thi' }).click();
-  await expect(page.locator('h1')).toHaveText('Đoạn con có tổng K');
+  await expect(page.locator('h1')).toHaveText('Tổng tiền đơn hàng');
 });
 
 test('nhập sai thì báo lỗi, không tính là bẻ được', async ({ page }) => {
@@ -41,4 +43,17 @@ test('375 px: trang chủ không tràn ngang', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('#stage form')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+});
+
+test('375 px: kết quả dài không bị cắt', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  for (const [man, o, v] of [['bat-tay', 'n', '50000'], ['trung-binh', 'a', '1000000000 1000000000 1000000000']]) {
+    await page.goto('index.html?man=' + man);
+    await page.locator(`#${man}-${o}`).fill(v); await page.getByRole('button', { name: 'Chạy thử' }).click();
+    const khung = await page.locator('.bench').boundingBox();
+    for (const dd of await page.locator('.versus dd').all()) {
+      const rong = await dd.evaluate(e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().right; });
+      expect(rong).toBeLessThanOrEqual(khung.x + khung.width);
+    }
+  }
 });

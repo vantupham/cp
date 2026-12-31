@@ -1,0 +1,86 @@
+// Viết và chấm C++ ngay trong trình duyệt, dùng chung cho mọi bài.
+import { h, codeBlock, fmt } from './dom.js';
+import { compile, run, readErrors, explainCrash, progress } from './runner.js';
+
+const remark = (t, bad) => h('p', { class: 'remark' + (bad ? ' bad' : '') }, t);
+const SLOW = 'Đếm xem code làm bao nhiêu bước với n này, và có vòng lặp nào không dừng không.';
+const OVERFLOW = 'Có một phép tính vượt quá sức chứa của kiểu int. Xem lại các biến chứa tổng và đáp án.';
+
+/** Ô viết code, chạy thử và chấm theo subtask. onFull(foot) được gọi khi đạt 100 điểm. Trả về foot, chỗ để đặt nút đi tiếp. */
+export function mountJudge(box, { problem, tips, code, save, onFull }) {
+  const { makeTests, subtasks, sample, starter, solution, size, describe, slowHint = SLOW, overflowHint = OVERFLOW } = problem;
+  let busy = false, tries = 0, hint = 0, ed;
+  const host = h('div', { class: 'editor' }), out = h('div', { class: 'result', 'aria-live': 'polite' }), foot = h('div');
+  const mine = h('textarea', { id: 'own', rows: 2, spellcheck: 'false' }); mine.value = sample.stdin.trim();
+  const bRun = h('button', { type: 'button', class: 'quiet', onclick: () => job(tryRun) }, 'Chạy với input này'), bJudge = h('button', { type: 'button', onclick: () => job(judge) }, 'Nộp bài');
+  const load = h('div', { class: 'load', hidden: true }, h('p', {}), h('progress', { max: 1, value: 0, 'aria-label': 'Tiến độ tải trình biên dịch' }));
+  progress.listener = v => { load.hidden = false; load.firstChild.textContent = `Đang chuẩn bị trình biên dịch C++: ${Math.round(v * 100)}%. Chỉ phải tải một lần.`; load.lastChild.value = v; };
+  async function job(fn) {
+    if (busy) return; busy = true; bRun.disabled = bJudge.disabled = true; out.replaceChildren(h('p', {}, 'Đang biên dịch…'));
+    try { await fn(); } catch (e) { out.replaceChildren(h('p', { class: 'err' }, 'Có lỗi ngoài dự kiến: ' + e.message)); }
+    busy = false; bRun.disabled = bJudge.disabled = false; load.hidden = true;
+  }
+  async function build() {
+    const r = await compile(ed.get()); load.hidden = true;
+    if (r.ok) return r.wasm;
+    if (r.internal) { out.replaceChildren(remark('Chưa tải được trình biên dịch.', true), h('p', {}, 'Kiểm tra mạng rồi bấm lại. Nếu bạn mở trang bằng cách bấm đúp vào file, hãy mở qua GitHub Pages hoặc một máy chủ cục bộ.'), h('p', { class: 'raw' }, r.internal)); return null; }
+    const es = readErrors(r.log);
+    out.replaceChildren(remark('Code chưa biên dịch được.', true), h('ul', { class: 'plain' }, es.map(e => h('li', {}, h('strong', {}, `Dòng ${e.line}. `), e.text, h('span', { class: 'raw' }, e.raw)))), es.length ? '' : h('pre', {}, r.log.slice(0, 1500)));
+    return null;
+  }
+  async function tryRun() {
+    const m = await build(); if (!m) return;
+    const r = await run(m, mine.value + '\n');
+    if (r.status === 'tle') return out.replaceChildren(remark('Chạy quá 3 giây nên đã dừng.', true), h('p', {}, 'Kiểm tra xem có vòng lặp nào không bao giờ kết thúc không.'));
+    if (r.status === 're') return out.replaceChildren(remark('Chương trình dừng giữa chừng.', true), h('p', {}, explainCrash(r)));
+    out.replaceChildren(h('p', {}, `Chương trình in ra, sau ${Math.round(r.ms)} mili giây:`), h('pre', {}, r.stdout.slice(0, 2000) || '(không in gì)'),
+      mine.value.trim() === sample.stdin.trim() ? h('p', {}, r.stdout.trim() === sample.want ? 'Khớp với ví dụ. Nộp thử xem.' : `Ví dụ này cần in ra ${sample.want}.`) : '');
+  }
+  async function judge() {
+    const src = ed.get(), m = await build(); if (!m) return; tries++;
+    out.replaceChildren(h('p', {}, 'Đang chấm…'));
+    await new Promise(r => setTimeout(r, 30));
+    const tests = makeTests(), marks = tests.map(() => null); let bad = null;
+    const table = h('table', { class: 'marks' }), draw = () => table.replaceChildren(h('thead', {}, h('tr', {}, h('th', {}, 'Subtask'), h('th', {}, 'Các test'), h('th', {}, 'Điểm'))), h('tbody', {}, subtasks.map((s, k) => {
+      const ms = marks.filter((_, i) => tests[i].sub === k), full = ms.every(x => x === 'ok');
+      return h('tr', {}, h('td', {}, s.text), h('td', {}, ms.map(x => h('span', { class: 'mark ' + (x === 'skip' ? 'pass-over' : x || 'wait') }, { ok: 'Đúng', wa: 'Sai', tle: 'Quá giờ', re: 'Lỗi', skip: 'Bỏ qua' }[x] || '…'))), h('td', {}, ms.includes(null) ? '…' : `${full ? s.points : 0}/${s.points}`));
+    })));
+    draw(); out.replaceChildren(table);
+    for (let i = 0; i < tests.length; i++) {
+      if (tests.some((t, j) => j < i && t.sub === tests[i].sub && marks[j] !== 'ok')) { marks[i] = 'skip'; draw(); continue; }
+      const r = await run(m, tests[i].stdin);
+      marks[i] = r.status !== 'ok' ? r.status : r.stdout.trim() === tests[i].want ? 'ok' : 'wa';
+      if (marks[i] !== 'ok' && !bad) bad = { i, r };
+      draw();
+    }
+    const score = subtasks.reduce((s, x, k) => s + (marks.every((m, i) => tests[i].sub !== k || m === 'ok') ? x.points : 0), 0);
+    out.prepend(remark(score === 100 ? '100 điểm. Trọn vẹn!' : `${score} điểm.`, score < 60));
+    if (score === 100) { onFull(foot); return; }
+    // chẩn đoán lỗi đầu tiên
+    const say = h('div', { class: 'diag' }, h('h3', {}, 'Vấn đề đầu tiên')); out.append(say);
+    const t = tests[bad.i];
+    if (bad.r.status === 'tle') say.append(h('p', {}, `${size ? `Với n = ${fmt(size(t))}` : describe(t)}, code chạy quá 3 giây. ${slowHint}`));
+    else if (bad.r.status === 're') say.append(h('p', {}, explainCrash(bad.r)));
+    else {
+      say.append(h('p', {}, `${describe(t)}: cần ${/^-?\d+$/.test(t.want) ? fmt(t.want) : t.want}, code in ra ${bad.r.stdout.trim().slice(0, 60) || 'không gì cả'}.`));
+      const o = await compile(src, { overflow: true });
+      if (o.ok) { const r2 = await run(o.wasm, t.stdin, 6000); 
+        // cin đọc số quá lớn vào int thì ra 2147483647, bản dò không thấy.
+        const big = (t.stdin.match(/\d{10,}/g) || []).find(x => Number(x) > 2147483647);
+        if (r2.status === 're') say.append(h('p', {}, h('strong', {}, 'Tràn số. '), overflowHint));
+        else if (big) say.append(h('p', {}, h('strong', {}, 'Kiểm tra biến đọc input. '), `Test này có số ${fmt(big)}, lớn hơn giới hạn của int. Nếu bạn đọc nó vào biến int thì giá trị đã sai ngay từ đầu.`)); }
+    }
+    if (tries >= 2 && !sol.isConnected) foot.prepend(sol);
+  }
+  const hintBox = h('ol', { class: 'hints' }), bHint = h('button', { type: 'button', class: 'quiet', onclick: () => { hintBox.append(h('li', {}, tips[hint++])); if (hint >= tips.length) bHint.remove(); } }, 'Gợi ý');
+  const sol = h('details', { class: 'sol' }, h('summary', {}, 'Xem lời giải mẫu'), h('p', {}, 'Đọc cho hiểu, đóng lại, rồi tự viết. Chép lại thì mai sẽ quên.'), h('div', { class: 'board' }, codeBlock(solution)));
+  const reset = h('button', { type: 'button', class: 'quiet', onclick: () => { if (confirm('Thay code hiện tại bằng khung ban đầu?')) ed.set(starter); } }, 'Về khung ban đầu');
+  box.append(h('p', {}, 'Phần đọc input đã viết sẵn. Lần bấm chạy đầu tiên sẽ tải trình biên dịch C++, khoảng 27 MB, nên dùng Wi-Fi. Các lần sau dùng lại bản đã lưu.'),
+    h('details', {}, h('summary', {}, 'Xem lại đề'), document.getElementById('de').cloneNode(true)), host,
+    h('div', { class: 'row' }, bJudge, bHint, reset), hintBox,
+    h('div', { class: 'own' }, h('label', { for: 'own' }, 'Input để chạy thử'), mine, bRun), load, out, foot);
+  box.querySelector('.statement').removeAttribute('id');
+  import('../vendor/editor.js').then(m => { ed = m.createEditor(host, code || starter, c => save(c)); })
+    .catch(() => { const t = h('textarea', { rows: 20, class: 'plain-ed', 'aria-label': 'Ô viết code C++' }); t.value = code || starter; t.oninput = () => save(t.value); host.append(t); ed = { get: () => t.value, set: s => { t.value = s; save(s); } }; });
+  return foot;
+}

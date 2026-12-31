@@ -48,6 +48,49 @@ cout << best;`,
     sign: 'Thấy biến "lớn nhất" khởi tạo bằng 0, thử ngay một dãy toàn số âm.'
   },
   {
+    id: 'trung-binh', stage: 0, title: 'Trung bình cộng', tag: 'Tràn số',
+    task: 'Cho một dãy số nguyên không âm. In ra trung bình cộng, bỏ phần lẻ.',
+    rules: '1 đến 10 số, mỗi số từ 0 đến 1.000.000.000, viết liền không dấu chấm',
+    fields: [{ key: 'a', label: 'Dãy số của bạn', value: '4 8 7' }],
+    parse: f => { const a = list(f.a, { max: 10, lo: 0, hi: 1e9 }); return typeof a === 'string' ? { error: a } : { a }; },
+    wrong: ({ a }) => Math.trunc(a.reduce((s, x) => (s + x) | 0, 0) / a.length),
+    right: ({ a }) => Math.floor(a.reduce((s, x) => s + x, 0) / a.length),
+    stdin: ({ a }) => `${a.length}\n${a.join(' ')}\n`,
+    size: ({ a }) => a.length, unit: 'số', par: 3,
+    cpp: `int n;
+cin >> n;
+int tong = 0;
+for (int i = 0; i < n; i++) {
+    int x;
+    cin >> x;
+    tong += x;
+}
+cout << tong / n;`,
+    hints: ['Trung bình cộng luôn nằm giữa số nhỏ nhất và số lớn nhất. Còn tổng thì sao?', 'int chỉ chứa được tới 2.147.483.647.', 'Mỗi số được phép tới 1 tỷ. Cần mấy số như vậy để tổng vượt giới hạn?'],
+    why: 'Trung bình cộng thì nhỏ, nhưng tổng ở giữa đường có thể tới 10 tỷ. int không chứa nổi, nên tong thành một số sai.',
+    fix: 'Khai báo long long tong = 0.',
+    sign: 'Đáp án nhỏ không có nghĩa là các số ở giữa cũng nhỏ. Ước lượng cả biến tổng.'
+  },
+  {
+    id: 'bat-tay', stage: 0, title: 'Bắt tay', tag: 'Tràn số',
+    task: 'Có n học sinh, mỗi cặp bắt tay đúng một lần. In ra số cái bắt tay.',
+    rules: 'n từ 1 đến 60.000, viết liền không dấu chấm. Đáp án lớn nhất là 1.799.970.000, vẫn vừa int',
+    fields: [{ key: 'n', label: 'Số học sinh n', value: '10', small: true }],
+    parse: f => { const n = list(f.n, { max: 1, lo: 1, hi: 60000 }); return typeof n === 'string' ? { error: 'n phải là một số từ 1 đến 60000, viết liền không dấu chấm.' } : { n: n[0] }; },
+    wrong: ({ n }) => Math.trunc(Math.imul(n, n - 1) / 2),
+    right: ({ n }) => n * (n - 1) / 2,
+    stdin: ({ n }) => `${n}\n`,
+    size: ({ n }) => n, unit: 'học sinh', par: 46342,
+    cpp: `int n;
+cin >> n;
+int dem = n * (n - 1) / 2;
+cout << dem;`,
+    hints: ['Đáp án vừa int. Nhưng máy tính nó qua mấy bước?', 'Trước khi chia 2, máy phải nhân n * (n - 1) đã.', 'Tìm n để n × (n − 1) lớn hơn 2.147.483.647. Căn bậc hai của số đó khoảng 46.341.'],
+    why: 'Máy nhân trước, chia sau. n * (n - 1) lớn gấp đôi đáp án, nên nó tràn trong khi đáp án vẫn vừa int.',
+    fix: 'Viết 1LL * n * (n - 1) / 2 để phép nhân làm bằng long long.',
+    sign: 'Có nhân rồi mới chia: kiểm tra số ở giữa, đừng chỉ kiểm tra đáp án.'
+  },
+  {
     id: 'doi-tien', stage: 4, title: 'Đổi tiền', tag: 'Tham lam',
     task: 'Có các loại xu, mỗi loại dùng bao nhiêu cũng được. Trả đúng số tiền S bằng ít xu nhất. In ra số xu.',
     rules: 'Tối đa 6 loại xu từ 1 đến 50, luôn có xu 1. S từ 1 đến 200',

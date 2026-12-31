@@ -1,6 +1,7 @@
 // Bảng kết quả ở mục 8 của tài liệu dự án.
 import { test, expect, datTienDo, baiV2, nop, TRANG_BAI } from './chung.mjs';
 import { lesson } from '../../js/data/lessons/doan-con-tong-k.js';
+import { lesson as donHang } from '../../js/data/lessons/tong-tien.js';
 const { starter, solution } = lesson.problem;
 
 function thay(src, tu, den) { if (!src.includes(tu)) throw new Error(`Không thấy "${tu}" trong code mẫu`); return src.replace(tu, den); }
@@ -53,3 +54,32 @@ test('lặp vô hạn: dừng sau 3 giây, trang không treo', async ({ page }) 
   await expect(kq.locator('> .remark')).toHaveText('0 điểm.', { timeout: 30_000 });
   await expect(kq.locator('.diag')).toContainText('code chạy quá 3 giây');
 });
+
+test('đọc số quá lớn vào int: nhắc kiểm tra biến đọc input', async ({ page }) => {
+  await datTienDo(page, baiV2(4, thay(solution, 'long long K', 'int K')));
+  await page.goto(TRANG_BAI);
+  await nop(page).click();
+  await expect(page.locator('#cua-4 .diag')).toContainText('Test này có số 100.000.000.000.000, lớn hơn giới hạn của int.', { timeout: 45_000 });
+  await expect(page.locator('#cua-4 .result > .remark')).toHaveText('80 điểm.');
+});
+
+// Bài "Tổng tiền đơn hàng": mỗi mức điểm ứng với một chỗ tràn số.
+const TT = donHang.problem, tt = code => thay(TT.starter, '    // Viết phần của bạn ở đây\n', `    ${code}\n`);
+const vong = (kieu, bieuThuc) => tt(`${kieu} tong = 0; for (int i = 0; i < n; i++) tong += ${bieuThuc}; cout << tong;`);
+for (const { ten, code, diem, subtask, bao } of [
+  { ten: 'lời giải mẫu', code: TT.solution, diem: 100, subtask: ['40/40', '30/30', '30/30'] },
+  { ten: 'mọi biến int', code: vong('int', 'a[i] * b[i]'), diem: 40, subtask: ['40/40', '0/30', '0/30'], bao: 'Các đơn 1.000 × 1.000.000, 1.000 × 1.000.000, 1.000 × 1.000.000: cần 3.000.000.000' },
+  { ten: 'long long nhưng không ép kiểu', code: vong('long long', 'a[i] * b[i]'), diem: 70, subtask: ['40/40', '30/30', '0/30'], bao: 'Các đơn 1.000.000 × 1.000.000: cần 1.000.000.000.000' },
+  { ten: 'ép kiểu sau khi nhân', code: vong('long long', '(long long)(a[i] * b[i])'), diem: 70, subtask: ['40/40', '30/30', '0/30'], bao: 'hai số int nhân nhau cho ra int' },
+  { ten: 'ép kiểu nhưng tổng là int', code: vong('int', '(long long)a[i] * b[i]'), diem: 40, subtask: ['40/40', '0/30', '0/30'], bao: 'Các đơn 1.000 × 1.000.000' },
+])
+  test(`tổng tiền, ${ten}: ${diem} điểm`, async ({ page }) => {
+    await datTienDo(page, baiV2(4, code, 'tong-tien'));
+    await page.goto('bai-hoc.html?id=tong-tien');
+    await nop(page).click();
+    const kq = page.locator('#cua-4 .result');
+    await expect(kq.locator('> .remark')).toHaveText(diem === 100 ? '100 điểm. Trọn vẹn!' : `${diem} điểm.`, { timeout: 45_000 });
+    await expect(kq.locator('tbody td:last-child')).toHaveText(subtask);
+    if (bao) { await expect(kq.locator('.diag')).toContainText('Tràn số.', { timeout: 20_000 }); await expect(kq.locator('.diag')).toContainText(bao); }
+    await expect(page.locator('#cua-5')).toHaveClass(diem === 100 ? 'gate' : 'gate locked');
+  });

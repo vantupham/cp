@@ -1,0 +1,54 @@
+// Bài luyện: lời giải mẫu chạy trên mọi trình duyệt. Các cách viết sai chỉ cần Chromium, vì điểm không phụ thuộc trình duyệt.
+import { test, expect, datTienDo, doc, baiV2, nop, V2 } from './chung.mjs';
+import { practices } from '../../js/data/lessons/luyen-tran-so.js';
+const viet = (id, code) => { const s = practices[id].problem.starter, r = s.replace('    // Viết phần của bạn ở đây\n', `    ${code}\n`); if (r === s) throw new Error('Không thấy chỗ viết code'); return r; };
+const kq = page => page.locator('#cua-2 .result');
+async function cham(page, id, code, diem) {
+  await datTienDo(page, baiV2(2, code, id));
+  await page.goto('bai-hoc.html?id=' + id);
+  await nop(page).click();
+  await expect(kq(page).locator('> .remark')).toHaveText(diem === 100 ? '100 điểm. Trọn vẹn!' : `${diem} điểm.`, { timeout: 45_000 });
+  await expect(nop(page)).toBeEnabled({ timeout: 20_000 });
+}
+for (const [id, { problem, after }] of Object.entries(practices))
+  test(`${id}: lời giải mẫu 100 điểm`, async ({ page }) => {
+    await cham(page, id, problem.solution, 100);
+    await expect(page.locator('#cua-2')).toContainText(after);
+    expect((await doc(page, V2)).lessons[id].done).toBe(true);
+  });
+
+const cheo = (kieu, l, r) => `${kieu} x = ${l}, y = ${r}; cout << (x < y ? "<" : x > y ? ">" : "=");`;
+for (const [id, ten, code, diem, bao] of [
+  ['doi-mili-giay', 'toàn int', 'long long ms = d * 24 * 60 * 60 * 1000; cout << ms;', 40, 'Tràn số.'],
+  ['doi-mili-giay', '1000LL ở cuối', 'long long ms = d * 24 * 60 * 60 * 1000LL; cout << ms;', 70, 'thừa số long long phải đứng đầu'],
+  ['dem-cap', 'đáp án int', 'vector<int> c(1001); int ans = 0; for (int x : a) ans += c[x]++; cout << ans;', 70, 'Tràn số.'],
+  ['dem-cap', 'công thức với int', 'vector<int> c(1001); for (int x : a) c[x]++; long long ans = 0; for (int k : c) ans += k * (k - 1) / 2; cout << ans;', 70, 'Tràn số.'],
+  ['dem-cap', 'duyệt mọi cặp', 'long long ans = 0; for (int i = 0; i < n; i++) for (int j = 0; j < i; j++) ans += a[i] == a[j]; cout << ans;', 40, 'Duyệt mọi cặp cần khoảng 20 tỷ bước.'],
+  ['so-sanh-phan-so', 'nhân chéo bằng int', cheo('int', 'a * d', 'c * b'), 40, 'Tràn số.'],
+  ['so-sanh-phan-so', 'chia bằng double', cheo('double', '1.0 * a / b', '1.0 * c / d'), 40, '999.999.998/999.999.999 và 999.999.999/1.000.000.000'],
+  ['tich-chia-du', 'toàn int', 'cout << a * b * c % m;', 30, 'Tràn số.'],
+  ['tich-chia-du', 'long long nhưng không lấy dư giữa chừng', 'cout << (long long)a * b * c % m;', 60, 'Lấy dư ngay sau mỗi phép nhân.'],
+])
+  test(`${id}, ${ten}: ${diem} điểm`, async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium');
+    await cham(page, id, viet(id, code), diem);
+    await expect(kq(page).locator('.diag')).toContainText(bao);
+    expect((await doc(page, V2)).lessons[id].done).toBe(false);
+  });
+
+test('bài luyện: đoán trước rồi mới được viết code, trạng thái ở danh sách', async ({ page }) => {
+  const id = 'doi-mili-giay', muc = page.locator('.items li').filter({ hasText: 'Đổi ngày ra mili giây' });
+  await page.goto('danh-sach.html'); await expect(muc.locator('.status')).toHaveText('Chưa làm'); await expect(muc).toContainText('Bài luyện.');
+  await muc.getByRole('link').click();
+  await expect(page.locator('.gate .num')).toHaveText(['Bước 1', 'Bước 2']);
+  await expect(page.locator('#cua-2')).toHaveClass(/locked/); await expect(page.locator('#cua-2')).toContainText('Mở sau khi bạn qua bước 1.');
+  await page.getByRole('button', { name: '1000LL' }).click(); await expect(page.locator('#cua-2')).toHaveClass(/locked/);
+  await page.getByRole('button', { name: '1LL * d' }).click(); await page.getByRole('button', { name: 'Sang bước 2: Viết code' }).click();
+  await expect(page.locator('#cua-2 .cm-content')).toBeVisible();
+  await page.goto('danh-sach.html'); await expect(muc.locator('.status')).toHaveText('Đang làm'); await expect(page.locator('#next .btn')).toHaveText('Làm tiếp bài luyện');
+  await datTienDo(page, { [V2]: { broken: {}, lessons: { [id]: { gate: 2, code: null, note: '', done: true } } } });
+  await page.goto('danh-sach.html'); await expect(muc.locator('.status')).toHaveText('Đã xong');
+  await page.setViewportSize({ width: 375, height: 800 }); await page.goto('bai-hoc.html?id=' + id);
+  await expect(page.getByRole('link', { name: 'Bài tiếp theo: Tổng tiền đơn hàng' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+});

@@ -2,6 +2,7 @@
 import { levels } from '../js/data/levels.js';
 import { lessons } from '../js/data/lessons/index.js';
 import { stages } from '../js/data/stages.js';
+import { cards } from '../js/data/cards.js';
 import { solve } from '../js/data/lessons/doan-con-tong-k.js';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
@@ -16,16 +17,24 @@ catch {
   writeFileSync(join(dir, 'inc', 'bits', 'stdc++.h'), ('algorithm array bitset cassert cctype chrono climits cmath cstdint cstdio cstdlib cstring deque functional iomanip iostream ' +
     'iterator limits list map memory numeric queue random set sstream stack string tuple type_traits unordered_map unordered_set utility vector').split(' ').map(x => `#include <${x}>\n`).join(''));
 }
-function build(name, src) { const f = join(dir, name); writeFileSync(f + '.cpp', src); execFileSync('g++', ['-O2', '-std=c++17', ...INC, f + '.cpp', '-o', f]); return i => execFileSync(f, { input: i }).toString().trim(); }
+// -fwrapv: màn về tràn số cần số tràn quay vòng 32 bit, giống bản JS.
+function build(name, src) { const f = join(dir, name); writeFileSync(f + '.cpp', src); execFileSync('g++', ['-O2', '-std=c++17', '-fwrapv', ...INC, f + '.cpp', '-o', f]); return i => execFileSync(f, { input: i }).toString().trim(); }
 const wrap = b => `#include <bits/stdc++.h>\nusing namespace std;\nint main(){\n${b}\n}`;
 const gen = {
   'so-lon-nhat': () => ({ a: arr(R(1, 10), -100, R(-50, 100)) }),
   'doi-tien': () => ({ c: [...new Set([1, ...arr(R(0, 5), 1, 50)])], S: R(1, 200) }),
   // Một phần ba là hai hoạt động nối nhau và một cái ngắn đè lên chỗ nối, vì sinh ngẫu nhiên hiếm khi gặp phản ví dụ nhỏ nhất.
   'chon-hoat-dong': () => R(0, 2) === 0 ? (m => ({ v: [[m - R(1, 4), m], [m, m + R(1, 4)], [m - 1, m + 1]] }))(R(4, 20)) : ({ v: Array.from({ length: R(1, 8) }, () => { const s = R(0, 23); return [s, R(s + 1, Math.min(24, s + 8))]; }) }),
+  'trung-binh': () => ({ a: arr(R(1, 10), R(0, 1) ? 0 : 5e8, R(0, 1) ? 1e9 : 6e8) }),
+  // Một nửa nằm sát ngưỡng, để tìm được đúng n nhỏ nhất.
+  'bat-tay': () => ({ n: R(0, 1) ? R(1, 60000) : R(46330, 46350) }),
+  'quen-ep-kieu': () => { const m = [1000, 60000, 1e6][R(0, 2)]; return { v: Array.from({ length: R(1, 5) }, () => [R(1, m), R(1, m)]) }; },
   'thieu-so-0': () => ({ a: arr(R(1, 8), -4, 4), K: R(-5, 5) })
 };
 const brute = {
+  'trung-binh': ({ a }) => Number(a.reduce((s, x) => s + BigInt(x), 0n) / BigInt(a.length)),
+  'bat-tay': ({ n }) => { let r = 0; for (let i = 1; i < n; i++) r += i; return r; },
+  'quen-ep-kieu': ({ v }) => Number(v.reduce((s, [a, b]) => s + BigInt(a) * BigInt(b), 0n)),
   'so-lon-nhat': ({ a }) => [...a].sort((x, y) => y - x)[0],
   'doi-tien': ({ c, S }) => { let k = 0, cur = new Set([0]); while (!cur.has(S)) { k++; const n = new Set(); for (const s of cur) for (const x of c) if (s + x <= S) n.add(s + x); cur = n; } return k; },
   'chon-hoat-dong': ({ v }) => { let b = 0; for (let m = 0; m < 1 << v.length; m++) { const s = v.filter((_, i) => m >> i & 1); if (s.every((x, i) => s.every((y, j) => j <= i || x[1] <= y[0] || y[1] <= x[0]))) b = Math.max(b, s.length); } return b; },
@@ -36,11 +45,18 @@ for (const x of [...lessons, ...levels]) check(stages.some(s => s.id === x.stage
 for (const l of lessons) check(l.summary, l.id + ': thiếu summary');
 const slow = (a, K) => { let r = 0; for (let i = 0; i < a.length; i++) for (let j = i, s = 0; j < a.length; j++) { s += a[j]; if (s === K) r++; } return r; };
 // Mỗi bài học cần một vét cạn: nhận test, trả về đáp án, hoặc null nếu test quá lớn.
-const slowLesson = { 'doan-con-tong-k': t => t.a.length <= 5000 ? slow(t.a, t.K) : null };
+const mulmod = (a, b, m) => { let r = 0n; for (a %= m; b; b >>= 1n) { if (b & 1n) r = (r + a) % m; a = a * 2n % m; } return r; };
+const soSanh = (a, b, c, d) => { const x = a / b, y = c / d; if (x !== y) return x < y ? '<' : '>'; const p = a % b, q = c % d; if (!p || !q) return p ? '>' : q ? '<' : '='; return soSanh(d, q, b, p); }; // so phần nguyên, rồi nghịch đảo phần dư
+const slowLesson = {
+  'doi-mili-giay': t => { let r = 0; for (let i = 0; i < t.d; i++) r += 86400000; return r; },
+  'dem-cap': t => t.a.length <= 5000 ? t.a.reduce((r, x, i) => r + t.a.slice(0, i).filter(y => y === x).length, 0) : Object.values(Object.groupBy(t.a, x => x)).reduce((r, g) => r + BigInt(g.length) * BigInt(g.length - 1) / 2n, 0n),
+  'so-sanh-phan-so': t => soSanh(...t.v.map(BigInt)),
+  'tich-chia-du': t => { const [a, b, c, m] = t.v.map(BigInt); return mulmod(mulmod(a, b, m), c, m); },
+  'tong-tien': t => t.v.reduce((s, [a, b]) => s + BigInt(a) * BigInt(b), 0n), 'doan-con-tong-k': t => t.a.length <= 5000 ? slow(t.a, t.K) : null };
 const loaded = [];
 for (const e of lessons) { const { lesson } = await e.load(); check(lesson.id === e.id && lesson.title === e.title, e.id + ': id, title phải khớp với index.js'); check(slowLesson[e.id], e.id + ': thiếu vét cạn trong slowLesson'); loaded.push(lesson); }
-for (const l of [...levels, ...loaded.map(x => x.review.level)]) {
-  const exe = build(l.id, wrap(l.cpp)); let broke = 0, min = 99;
+for (const l of [...levels, ...loaded.filter(x => x.review).map(x => x.review.level)]) {
+  const exe = build(l.id, wrap(l.cpp)); let broke = 0, min = Infinity;
   for (let i = 0; i < 1500; i++) { const p = gen[l.id](); const w = l.wrong(p), r = l.right(p);
     if (i < 400) check(exe(l.stdin(p)) === String(w), l.id + ' cpp != js ' + JSON.stringify(p));
     check(r === brute[l.id](p), l.id + ' đáp án ' + JSON.stringify(p)); if (w !== r) { broke++; min = Math.min(min, l.size(p)); } }
@@ -48,6 +64,8 @@ for (const l of [...levels, ...loaded.map(x => x.review.level)]) {
   check(min === l.par, `${l.id}: par ${l.par}, tìm được ${min}`); console.log(l.id, 'bẻ được', broke, '/1500, nhỏ nhất', min);
 }
 for (let i = 0; i < 2000; i++) { const a = arr(R(1, 12), -3, 3), K = R(-4, 4); check(solve(a, K) === slow(a, K), 'solve'); }
+for (const { id, problem: { subtasks, makeTests } } of loaded) for (const [i, t] of makeTests().entries()) check(subtasks[t.sub].ok?.(t) ?? true, `${id}: test ${i + 1} không đúng ràng buộc của subtask`);
+for (const c of cards) check(lessons.some(l => l.id === c.lesson && l.kind !== 'practice'), 'thẻ ghi nhớ gắn với bài không có: ' + c.lesson);
 for (const { id, problem: { solution, makeTests, sample } } of loaded) {
   const best = build('loi-giai-' + id, solution); let n = 0;
   check(best(sample.stdin) === sample.want, id + ': ví dụ trong đề');

@@ -3,6 +3,7 @@ import { levels } from './data/levels.js';
 import { mountBreak } from './break.js';
 import { lessons, lessonUrl } from './data/lessons/index.js';
 import { nextLesson, lessonAction } from './next.js';
+import { cardOf } from './card.js';
 import * as store from './store.js';
 import * as backup from './backup.js';
 
@@ -20,13 +21,14 @@ function drawBook() {
     if (note) items.push(h('li', {}, h('p', { class: 'sign' }, note), h('p', { class: 'from' }, `Bạn tự viết sau bài "${l.title}"`)));
   }
   book.replaceChildren(items.length ? h('ul', { class: 'signs' }, items) : h('p', {}, 'Sổ đang trống. Bẻ được một màn ở trên, dấu hiệu đầu tiên sẽ xuất hiện ở đây.'));
+  $('cards').replaceChildren(...lessons.filter(l => store.getLesson(l.id).done).map(l => cardOf(l.id)).filter(Boolean));
   $('reset').hidden = $('export').hidden = !store.hasProgress(s);
   $('undo').hidden = !store.before();
 }
 function drawLink() {
   const l = nextLesson() || lessons[0];
   $('lesson-link').textContent = lessonAction(l.id); $('lesson-link').href = lessonUrl(l.id);
-  $('lesson-summary').textContent = l.summary;
+  $('lesson-summary').textContent = (l.kind === 'practice' ? `Bài luyện "${l.title}". ` : '') + l.summary;
 }
 function open(i, focus) {
   cur = i; drawTabs();

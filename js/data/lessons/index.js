@@ -1,6 +1,13 @@
 // Danh sách bài học. Chỉ id có ở đây mới mở được bằng bai-hoc.html?id=...
 // stage: chặng trong js/data/stages.js. Trong một chặng, bài đứng trước ở đây hiện trước.
+// kind: 'practice' là bài luyện, chỉ có câu đoán trước và phần viết code. Bỏ trống là bài học 5 cửa.
+const tranSo = id => () => import('./luyen-tran-so.js').then(m => ({ lesson: m.practices[id] }));
 export const lessons = [
+  { id: 'tong-tien', title: 'Tổng tiền đơn hàng', stage: 0, summary: 'Tính tổng tiền của 1.000 đơn hàng. Công thức rất dễ, nhưng code dễ cho ra số sai.', load: () => import('./tong-tien.js') },
+  { id: 'doi-mili-giay', title: 'Đổi ngày ra mili giây', stage: 0, kind: 'practice', summary: 'Một dãy phép nhân ngắn. Thứ tự các thừa số quyết định đúng hay sai.', load: tranSo('doi-mili-giay') },
+  { id: 'dem-cap', title: 'Đếm cặp bằng nhau', stage: 0, kind: 'practice', summary: 'Dữ liệu toàn số nhỏ, nhưng đáp án thì không.', load: tranSo('dem-cap') },
+  { id: 'so-sanh-phan-so', title: 'So sánh hai phân số', stage: 0, kind: 'practice', summary: 'Hai phân số lệch nhau rất ít. Chia ra số thập phân là sai.', load: tranSo('so-sanh-phan-so') },
+  { id: 'tich-chia-du', title: 'Tích ba số chia lấy dư', stage: 0, kind: 'practice', summary: 'Lần này long long cũng không đủ chứa.', load: tranSo('tich-chia-du') },
   { id: 'doan-con-tong-k', title: 'Đoạn con có tổng K', stage: 2, summary: 'Đếm đoạn con có tổng bằng K, với 200.000 số có cả số âm.', load: () => import('./doan-con-tong-k.js') }
 ];
 export const lessonUrl = id => `bai-hoc.html?id=${encodeURIComponent(id)}`;

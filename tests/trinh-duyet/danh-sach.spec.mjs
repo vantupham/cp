@@ -1,4 +1,5 @@
 import { test, expect, datTienDo, BAI, TRANG_BAI, V1, V2 } from './chung.mjs';
+import { lessons } from '../../js/data/lessons/index.js';
 import { levels } from '../../js/data/levels.js';
 const bai = (gate, done = false) => ({ gate, code: null, note: done ? 'ghi chú của mình' : '', done });
 const luu = (lessons, broken = {}) => ({ [V2]: { broken, lessons } });
@@ -15,15 +16,15 @@ test('máy mới: chia chặng, trạng thái, bài nên làm', async ({ page })
   await page.getByRole('navigation').getByRole('link', { name: 'Bài học' }).click();
   await expect(page).toHaveTitle('Danh sách bài | Nghĩ Rồi Code');
   await expect(page.locator('nav a[aria-current=page]')).toHaveText('Bài học');
-  await expect(page.locator('#next h2')).toHaveText('Nên làm tiếp: Đoạn con có tổng K');
+  await expect(page.locator('#next h2')).toHaveText('Nên làm tiếp: Tổng tiền đơn hàng');
   await expect(page.locator('#next .btn')).toHaveText('Vào bài học');
-  await expect(page.locator('.items li')).toHaveCount(1 + levels.length);
+  await expect(page.locator('.items li')).toHaveCount(lessons.length + levels.length);
   await expect(muc(page, 'Đoạn con có tổng K').locator('.status')).toHaveText('Chưa học');
   await expect(page.locator('#chang-4 .status')).toHaveText(['Chưa bẻ', 'Chưa bẻ']);
   await expect(page.locator('.soon')).toContainText('chặng 1 (Đo lường)');
   await expect(page.locator('#chang-1')).toHaveCount(0);
   await page.locator('#next .btn').click();
-  await expect(page.locator('h1')).toHaveText('Đoạn con có tổng K');
+  await expect(page.locator('h1')).toHaveText('Tổng tiền đơn hàng');
 });
 
 test('tiến độ v1: đang học dở', async ({ page }) => {
@@ -35,7 +36,7 @@ test('tiến độ v1: đang học dở', async ({ page }) => {
 });
 
 test('xong hết: gợi ý viết lại và luyện thêm', async ({ page }) => {
-  await datTienDo(page, luu({ [BAI]: bai(5, true) }));
+  await datTienDo(page, luu(Object.fromEntries(lessons.map(l => [l.id, bai(5, true)]))));
   await page.goto('danh-sach.html');
   await expect(page.locator('#next h2')).toHaveText('Bạn đã xong mọi bài ở đây');
   await expect(page.locator('#next a')).toHaveText(['LQDOJ', 'VNOJ', 'CSES']);
@@ -59,7 +60,7 @@ test('nhiều bài: xếp theo chặng, chọn đúng bài tiếp theo ở cả 
   await nen({ 'bai-d': bai(2), 'bai-b': bai(4) }, 'Bài B', 'Làm tiếp từ cửa 4');
   await page.goto('danh-sach.html');
   await expect(page.locator('.stage h2')).toHaveText(['Chặng 0. Khởi động', 'Chặng 2. Dãy số', 'Chặng 4. Lựa chọn', 'Chặng 5. Quy hoạch động']);
-  await expect(page.locator('#chang-0 .item')).toHaveText(['Bài A', 'Bài B', 'Số lớn nhất']);
+  await expect(page.locator('#chang-0 .item')).toHaveText(['Bài A', 'Bài B', ...levels.filter(l => l.stage === 0).map(l => l.title)]);
 
   await datTienDo(page, luu({ [BAI]: bai(5), 'bai-a': bai(5, true) }));
   await page.goto(TRANG_BAI);

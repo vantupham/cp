@@ -1,6 +1,7 @@
 // Đếm đoạn con có tổng bằng K.
 import { fmt } from '../../dom.js';
 import { list } from '../input.js';
+import { rand } from '../random.js';
 import { pickSegments } from '../../widgets/pick-segments.js';
 import { race } from '../../widgets/race.js';
 import { prefixScope } from '../../widgets/prefix-scope.js';
@@ -12,8 +13,6 @@ export function solve(a, K, empty = true) {
   for (const x of a) { s += x; r += m.get(s - K) || 0; m.set(s, (m.get(s) || 0) + 1); }
   return r;
 }
-function rng(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-const rand = (seed, n, lo, hi) => { const r = rng(seed); return Array.from({ length: n }, () => lo + Math.floor(r() * (hi - lo + 1))); };
 const T = (sub, a, K) => ({ sub, a, K });
 
 const subtasks = [
@@ -112,7 +111,7 @@ export const lesson = {
     <p>Giới hạn: 1 ≤ n ≤ 200.000. Mỗi số có giá trị tuyệt đối không quá 10<sup>9</sup>, |K| ≤ 10<sup>14</sup>. Thời gian: 3 giây.</p>`,
   problem: {
     makeTests, subtasks, sample, starter, solution,
-    size: t => t.a.length,
+    size: t => t.a.length, slowHint: 'Quay lại làn đua ở cửa 2: thuật toán của bạn đang ở làn nào?',
     describe: t => t.a.length <= 10 ? `Dãy ${t.a.join(', ')} với K = ${t.K}` : `Dãy ${fmt(t.a.length)} số, K = ${fmt(t.K)}`
   },
   understand: {

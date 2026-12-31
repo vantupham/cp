@@ -28,9 +28,11 @@ Bấm đúp vào `index.html` sẽ không chạy. Trong thư mục này, gõ `py
 |---|---|
 | Các màn Bẻ Code | `js/data/levels.js` |
 | Đề, câu hỏi, test, lời giải của một bài | `js/data/lessons/<id>.js` |
+| Bốn bài luyện về tràn số | `js/data/lessons/luyen-tran-so.js` |
+| Thẻ ghi nhớ | `js/data/cards.js` |
 | Danh sách bài, chặng của từng bài (`stage`) | `js/data/lessons/index.js` |
 | Tên các chặng | `js/data/stages.js` |
-| Khung 5 cửa, dùng chung cho mọi bài | `js/lesson.js` |
+| Khung bài học và bài luyện | `js/lesson.js` |
 | Màu sắc, phông chữ | `css/style.css` |
 
 Thêm một màn: chép một mục trong `levels`, sửa `cpp` (code sai hiển thị), `wrong` (bản JS chạy y hệt) và `right` (đáp án đúng). Thêm bộ sinh input và vét cạn tương ứng vào `tests/kiem-tra.mjs`, rồi chạy `node tests/kiem-tra.mjs` (cần Node và g++).

@@ -21,5 +21,5 @@ export async function datTienDo(page, data) {
   await page.evaluate(d => { for (const [k, v] of Object.entries(d)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); }, data);
 }
 export const doc = (page, key) => page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
-export const baiV2 = (gate, code = null) => ({ [V2]: { broken: {}, lessons: { [BAI]: { gate, code, note: '', done: false } } } });
+export const baiV2 = (gate, code = null, id = BAI) => ({ [V2]: { broken: {}, lessons: { [id]: { gate, code, note: '', done: false } } } });
 export const nop = page => page.getByRole('button', { name: 'Nộp bài', exact: true });

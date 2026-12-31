@@ -135,6 +135,7 @@ test('hai tab: nhập ở trang chủ, tab bài học không ghi đè', async ({
 
   // Chiều ngược lại: trang chủ thấy ghi chú mới mà không cần tải lại, và không ghi đè code
   await hoc.getByRole('button', { name: 'Gợi ý' }).first().click(); // tab bài học không bị tải lại khi chỉ gõ code
+  await page.getByRole('button', { name: /Đổi tiền/ }).click();
   await page.locator('#doi-tien-c').fill('1 3 4'); await page.locator('#doi-tien-s').fill('6'); await page.getByRole('button', { name: 'Chạy thử' }).click();
   const v3 = await doc(page, V2); expect(v3.lessons[BAI].code).toContain('// gõ thêm'); expect(Object.keys(v3.broken)).toHaveLength(2);
   await expect(hoc.locator('#cua-4 .hints li')).toHaveCount(1);

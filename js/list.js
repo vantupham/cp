@@ -23,7 +23,7 @@ function drawStages() {
     const ls = lessons.filter(l => l.stage === s.id), vs = levels.filter(l => l.stage === s.id);
     if (!ls.length && !vs.length) { empty.push(s); return null; }
     return h('section', { class: 'stage', id: `chang-${s.id}` }, h('h2', {}, `Chặng ${s.id}. ${s.title}`), h('p', { class: 'rules' }, s.topics), h('ul', { class: 'items' },
-      ls.map(l => item(lessonUrl(l.id), l.title, 'Bài học', l.summary, lessonStatus(l.id), store.getLesson(l.id).done)),
+      ls.map(l => item(lessonUrl(l.id), l.title, l.kind === 'practice' ? 'Bài luyện' : 'Bài học', l.summary, lessonStatus(l.id), store.getLesson(l.id).done)),
       vs.map(l => item(levelUrl(l.id), l.title, 'Bẻ Code', l.task, broken[l.id] ? 'Đã bẻ' : 'Chưa bẻ', !!broken[l.id]))));
   }).filter(Boolean);
   if (empty.length) parts.push(h('p', { class: 'soon' }, h('strong', {}, 'Đang soạn: '), empty.map(s => `chặng ${s.id} (${s.title})`).join(', ') + '.'));

@@ -50,7 +50,7 @@ test('đi hết 5 cửa rồi tải lại', async ({ page }) => {
   await expect(c5).toContainText('Viết ít nhất một câu ngắn');
   await page.locator('#note').fill('Đếm đoạn có tổng cố định'); await c5.getByRole('button', { name: 'Ghi vào sổ' }).click();
   await expect(c5).toContainText('Đã ghi vào sổ.');
-  await expect(c5.getByRole('link', { name: 'Về danh sách bài' })).toHaveAttribute('href', 'danh-sach.html');
+  await expect(c5.getByRole('link', { name: 'Bài tiếp theo: Tổng tiền đơn hàng' })).toHaveAttribute('href', 'bai-hoc.html?id=tong-tien');
 
   await page.reload();
   await expect(soan).toContainText('cnt[0] = 1');
@@ -61,7 +61,7 @@ test('đi hết 5 cửa rồi tải lại', async ({ page }) => {
   await expect(page.locator('#book')).toContainText('Đếm đoạn có tổng cố định');
   await expect(page.locator('#book')).toContainText('Bạn tự viết sau bài "Đoạn con có tổng K"');
   await expect(page.locator('#book')).toContainText('Quên một dòng');
-  await expect(page.locator('#lesson-link')).toHaveText('Xem lại bài học');
+  await expect(page.locator('#lesson-link')).toHaveText('Vào bài học');
 });
 
 test('vào thẳng phần viết code', async ({ page }) => {
