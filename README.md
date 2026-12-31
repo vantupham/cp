@@ -34,6 +34,17 @@ Bấm đúp vào `index.html` sẽ không chạy. Trong thư mục này, gõ `py
 
 Thêm một màn: chép một mục trong `levels`, sửa `cpp` (code sai hiển thị), `wrong` (bản JS chạy y hệt) và `right` (đáp án đúng). Thêm bộ sinh input và vét cạn tương ứng vào `tests/kiem-tra.mjs`, rồi chạy `node tests/kiem-tra.mjs` (cần Node và g++).
 
+## Kiểm tra trước khi đăng
+
+Cần Node và g++. Học sinh không cần cài gì, phần này chỉ dành cho người sửa trang.
+
+```
+npm install                                        # lần đầu
+npx playwright install chromium webkit firefox     # lần đầu, vài trăm MB
+npm test                # nội dung thuật toán và Chromium, khoảng nửa phút
+npm run test:tat-ca     # thêm WebKit (nhân của Safari) và Firefox
+```
+
 ## Phiếu quan sát khi cho 5 đến 10 học sinh dùng thử
 
 Trang không thu thập dữ liệu, nên hãy ngồi cạnh và ghi lại:

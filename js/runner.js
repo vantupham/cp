@@ -16,16 +16,17 @@ function getCompiler() {
   return compiler;
 }
 
-/** Trả về {ok, module, log, internal}. overflow=true: bản dò tràn số, dùng để chẩn đoán. */
+/** Trả về {ok, wasm, log, internal}. overflow=true: bản dò tràn số, dùng để chẩn đoán. */
 export async function compile(source, { overflow = false } = {}) {
   const id = ++seq;
-  const res = await new Promise(r => { waiting.set(id, r); getCompiler().postMessage({ id, source, overflow }); });
-  if (res.ok) res.module = await WebAssembly.compile(res.wasm);
-  return res;
+  return new Promise(r => { waiting.set(id, r); getCompiler().postMessage({ id, source, overflow }); });
 }
 
-/** Chạy một input. Trả về {status: ok|re|tle, stdout, ms, reason, stderr}. */
-export function run(module, stdin, limitMs = 3000) {
+/** Chạy một input. wasm là kết quả của compile(). Trả về {status: ok|re|tle, stdout, ms, reason, stderr}. */
+export async function run(wasm, stdin, limitMs = 3000) {
+  // Mỗi lần chạy một module mới. Dùng chung module thì WebKit (Safari) có lúc chạy chậm hơn khoảng 10 lần
+  // sau khi một worker bị tắt, làm code đúng bị báo quá giờ.
+  const module = await WebAssembly.compile(wasm);
   return new Promise(resolve => {
     const w = new Worker(new URL('./workers/run.worker.js', import.meta.url), { type: 'module' });
     let timer = setTimeout(() => end({ status: 're', reason: 'Không khởi động được', stdout: '', ms: 0 }), 20000);

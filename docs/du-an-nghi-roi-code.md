@@ -62,6 +62,10 @@ vendor/editor.js         CodeMirror 6 đã đóng gói
 vendor/licenses/         Giấy phép của phần bên thứ ba
 fonts/                   Phông tự lưu trữ
 tests/kiem-tra.mjs       Kiểm tra nội dung thuật toán
+tests/trinh-duyet/       Kiểm tra trong trình duyệt bằng Playwright
+tests/may-chu.mjs        Máy chủ cho test, đặt trang ở /cp/ như GitHub Pages
+playwright.config.mjs    Cấu hình Playwright
+package.json             Chỉ dùng để kiểm tra, trang không cần build
 .nojekyll                Tắt Jekyll trên GitHub Pages, giữ lại file này
 ```
 
@@ -70,6 +74,8 @@ tests/kiem-tra.mjs       Kiểm tra nội dung thuật toán
 ```
 python3 -m http.server 8000     # mở http://localhost:8000
 node tests/kiem-tra.mjs         # cần Node và g++
+npm test                        # thêm kiểm tra trên Chromium, cần npm install trước
+npm run test:tat-ca             # thêm WebKit và Firefox
 ```
 
 Mở thẳng `index.html` bằng cách bấm đúp sẽ không chạy, vì trình duyệt chặn module và worker từ `file://`.
@@ -82,6 +88,7 @@ Mở thẳng `index.html` bằng cách bấm đúp sẽ không chạy, vì trìn
 - `bits/stdc++.h` là file ảo do worker tạo (hằng `BITS`), không phải bản đầy đủ của GCC.
 - Cờ biên dịch: `-O1 -std=c++17 -fno-exceptions`, libc++ có bật kiểm tra phạm vi, stack 16 MB, bộ nhớ tối đa 256 MB.
 - Mỗi test chạy trong một worker mới. Quá 3 giây thì luồng chính tắt worker, nên lặp vô hạn không làm treo trang.
+- Mỗi test cũng biên dịch lại module WebAssembly từ `wasm`. Đừng dùng chung một module cho nhiều test: WebKit có lúc chạy chậm hơn khoảng 10 lần, làm code đúng bị báo quá giờ.
 - Không dùng `SharedArrayBuffer`, vì GitHub Pages không cho đặt header COOP/COEP.
 - Khi một test ra kết quả sai, trang biên dịch lại với chế độ dò tràn số. Nếu bản đó dừng giữa chừng, trang báo "Tràn số". Code cố ý để tràn `int` có dấu, ví dụ hash, có thể bị báo nhầm.
 
@@ -175,7 +182,13 @@ Máy không có `bits/stdc++.h` (macOS) thì script tự tạo bản thay thế 
 | Thiếu dấu `;` | Báo đúng dòng, bằng tiếng Việt |
 | Lặp vô hạn | Dừng sau 3 giây |
 
-Kịch bản kiểm tra trình duyệt chưa nằm trong repository. **Chưa thử:** Firefox, Safari, điện thoại thật, GitHub Pages thật.
+Bảng này được kiểm tra tự động trong `tests/trinh-duyet/cham-bai.spec.mjs`, đạt trên Chromium, WebKit và Firefox của Playwright. **Chưa thử:** Safari thật, điện thoại thật, GitHub Pages thật.
+
+**Kiểm tra trình duyệt** (`tests/trinh-duyet/`):
+- `cham-bai`: bảng trên. `bai-hoc`: đi hết 5 cửa, `id` sai, link cũ. `tien-do`: chuyển v1 sang v2, dữ liệu hỏng, xóa tiến độ. `trang-chu`: bẻ mọi màn.
+- Test nào cũng hỏng nếu trang có lỗi JavaScript, thiếu file, hoặc gọi ra ngoài.
+- Màn Bẻ Code mới cần thêm phản ví dụ nhỏ nhất vào `PHA` trong `trang-chu.spec.mjs`.
+- Chạy 3 luồng và không tự chạy lại. Máy đang bận có thể gây quá giờ giả.
 
 ## 9. Giao diện và giọng văn
 
@@ -196,7 +209,7 @@ Phiếu quan sát nằm trong `README.md`. Nên làm trước khi viết thêm n
 
 ### Giai đoạn A. Nền tảng cho nhiều bài
 - [x] **A1. Tách bài học khỏi mã.** Chuyển nội dung 5 cửa sang `js/data/lessons/<id>.js` và mở bằng `bai-hoc.html?id=...`. Lưu tiến độ theo từng bài, chuyển dữ liệu từ khóa `v1` sang `v2`. *Xong khi:* bài mẫu chạy như cũ và bảng ở mục 8 không đổi.
-- [ ] **A2. Kiểm tra trình duyệt tự động** bằng Playwright, lưu trong `tests/`, bao phủ bảng ở mục 8.
+- [x] **A2. Kiểm tra trình duyệt tự động** bằng Playwright, lưu trong `tests/`, bao phủ bảng ở mục 8.
 - [ ] **A3. Xuất và nhập tiến độ** bằng file JSON. *Xong khi:* chuyển được tiến độ sang trình duyệt khác, file hỏng không làm mất dữ liệu cũ.
 - [ ] **A4. Trang danh sách bài** theo chặng, hiện bài đã xong và bài nên làm tiếp.
 
@@ -234,6 +247,7 @@ Mỗi chủ đề gồm 1 bài học tương tác, 4 bài luyện, 2 màn Bẻ C
 | Tự lưu Clang, không gọi API chấm bài | API công khai của Piston đã giới hạn từ 15/2/2026 |
 | Bẻ Code chạy bằng JS, không biên dịch | Vào chơi ngay, không phải tải 27 MB |
 | Widget của bài viết riêng, chưa làm bộ "xem từng bước" tổng quát | Mới có một bài, chưa rõ các bài sau cần gì |
+| Playwright chỉ là công cụ kiểm tra, chạy trên máy, chưa dùng GitHub Actions | Trang vẫn không cần build. Xem lại khi có nhiều người cùng sửa |
 | Đăng bằng nhánh `main`, thư mục gốc | Ít bước nhất, không cần GitHub Actions |
 
 **Lưu ý:** với cách đăng này, file trong `docs/` cũng truy cập được công khai. Không ghi thông tin riêng của học sinh vào đây.
@@ -241,8 +255,8 @@ Mỗi chủ đề gồm 1 bài học tương tác, 4 bài luyện, 2 màn Bẻ C
 ## 12. Khi làm việc với Claude Code
 
 - Đọc file này trước. Nếu mã nguồn khác tài liệu, tin mã nguồn rồi cập nhật tài liệu.
-- Mỗi lần làm một việc trong mục 10. Bắt đầu từ A1.
+- Mỗi lần làm một việc trong mục 10. A1, A2 đã xong.
 - Sau khi sửa `js/data/`, chạy `node tests/kiem-tra.mjs`.
-- Sau khi sửa phần chấm bài hoặc giao diện, chạy trang qua máy chủ cục bộ và thử lại các trường hợp ở mục 8.
+- Sau khi sửa phần chấm bài hoặc giao diện, chạy `npm test`. Trước khi đăng, chạy `npm run test:tat-ca`.
 - Không sửa tay file trong `vendor/`.
 - Xong việc thì đánh dấu ở mục 10 và ghi quyết định mới vào mục 11.

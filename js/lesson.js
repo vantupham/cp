@@ -93,7 +93,7 @@ function gate4(box) {
   }
   async function build() {
     const r = await compile(ed.get()); load.hidden = true;
-    if (r.ok) return r.module;
+    if (r.ok) return r.wasm;
     if (r.internal) { out.replaceChildren(remark('Chưa tải được trình biên dịch.', true), h('p', {}, 'Kiểm tra mạng rồi bấm lại. Nếu bạn mở trang bằng cách bấm đúp vào file, hãy mở qua GitHub Pages hoặc một máy chủ cục bộ.'), h('p', { class: 'raw' }, r.internal)); return null; }
     const es = readErrors(r.log);
     out.replaceChildren(remark('Code chưa biên dịch được.', true), h('ul', { class: 'plain' }, es.map(e => h('li', {}, h('strong', {}, `Dòng ${e.line}. `), e.text, h('span', { class: 'raw' }, e.raw)))), es.length ? '' : h('pre', {}, r.log.slice(0, 1500)));
@@ -135,7 +135,7 @@ function gate4(box) {
     else {
       say.append(h('p', {}, `${describe(t)}: cần ${/^-?\d+$/.test(t.want) ? fmt(t.want) : t.want}, code in ra ${bad.r.stdout.trim().slice(0, 60) || 'không gì cả'}.`));
       const o = await compile(src, { overflow: true });
-      if (o.ok) { const r2 = await run(o.module, t.stdin, 6000); if (r2.status === 're') say.append(h('p', {}, h('strong', {}, 'Tràn số. '), 'Có một phép tính vượt quá sức chứa của kiểu int. Xem lại các biến chứa tổng và đáp án.')); }
+      if (o.ok) { const r2 = await run(o.wasm, t.stdin, 6000); if (r2.status === 're') say.append(h('p', {}, h('strong', {}, 'Tràn số. '), 'Có một phép tính vượt quá sức chứa của kiểu int. Xem lại các biến chứa tổng và đáp án.')); }
     }
     if (tries >= 2 && !sol.isConnected) foot.prepend(sol);
   }
