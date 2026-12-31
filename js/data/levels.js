@@ -1,14 +1,6 @@
 // Mỗi màn: cpp là code sai hiển thị cho học sinh, wrong() là bản JS chạy y hệt, right() là đáp án đúng.
 // tests/kiem-tra.mjs biên dịch cpp và so với wrong() trên hàng nghìn input ngẫu nhiên.
-const nums = s => { const t = s.trim().split(/[\s,;]+/).filter(Boolean); return t.every(x => /^-?\d+$/.test(x)) ? t.map(Number) : null; };
-function list(s, { min = 1, max, lo, hi }) {
-  const a = nums(s);
-  if (!a) return 'Chỉ nhập số nguyên, cách nhau bằng dấu cách.';
-  if (a.length < min || a.length > max) return `Cần từ ${min} đến ${max} số.`;
-  if (a.some(x => x < lo || x > hi)) return `Mỗi số phải nằm trong khoảng ${lo} đến ${hi}.`;
-  return a;
-}
-const countSub = (a, K, seed) => { const m = new Map(seed ? [[0, 1]] : []); let s = 0, r = 0; for (const x of a) { s += x; r += m.get(s - K) || 0; m.set(s, (m.get(s) || 0) + 1); } return r; };
+import { nums, list } from './input.js';
 
 function coinBest(c, S) {
   const d = [0], from = [0];
@@ -131,34 +123,3 @@ cout << chon.size();`,
     sign: 'Bài chọn khoảng thời gian: thử sắp theo giờ kết thúc, đừng sắp theo độ dài.'
   }
 ];
-
-export const miniLevel = {
-  id: 'thieu-so-0', title: 'Quên một dòng', tag: 'Bài mẫu',
-  task: 'Một bạn cùng lớp giải đúng ý tưởng nhưng quên dòng cnt[0] = 1. Tìm một dãy và số K làm code của bạn ấy sai.',
-  rules: '1 đến 8 số, mỗi số và K từ −20 đến 20',
-  fields: [{ key: 'a', label: 'Dãy số', value: '2 3 -1' }, { key: 'k', label: 'Số K', value: '9', small: true }],
-  parse: f => {
-    const a = list(f.a, { max: 8, lo: -20, hi: 20 }); if (typeof a === 'string') return { error: a };
-    const k = list(f.k, { max: 1, lo: -20, hi: 20 }); return typeof k === 'string' ? { error: 'K phải là một số từ −20 đến 20.' } : { a, K: k[0] };
-  },
-  wrong: ({ a, K }) => countSub(a, K, false), right: ({ a, K }) => countSub(a, K, true),
-  stdin: ({ a, K }) => `${a.length} ${K}\n${a.join(' ')}\n`,
-  size: ({ a }) => a.length, unit: 'số', par: 1,
-  cpp: `long long n, K;
-cin >> n >> K;
-map<long long, int> cnt;
-long long sum = 0, ans = 0;
-for (int i = 0; i < n; i++) {
-    int x;
-    cin >> x;
-    sum += x;
-    auto it = cnt.find(sum - K);
-    if (it != cnt.end()) ans += it->second;
-    cnt[sum]++;
-}
-cout << ans;`,
-  hints: ['cnt[0] = 1 đại diện cho "chưa lấy số nào". Đoạn nào cần đến nó?', 'Thử một đoạn bắt đầu ngay từ số đầu tiên.', 'Dãy chỉ có một số, và K bằng chính số đó.'],
-  why: 'Đoạn bắt đầu từ số đầu tiên có tổng đúng bằng sum. Nó cần ghép với tiền tố rỗng có tổng 0, mà tiền tố đó chưa được ghi vào cnt.',
-  fix: 'Đặt cnt[0] = 1 trước vòng lặp.',
-  sign: 'Đếm bằng tổng tiền tố: luôn ghi tiền tố rỗng trước, cnt[0] = 1.'
-};
