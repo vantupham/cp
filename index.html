@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nghĩ Rồi Code: luyện tư duy lập trình thi đấu</title>
+<meta name="description" content="Học lập trình thi đấu C++ bằng cách tìm chỗ sai, đoán trước và tự kiểm chứng. Miễn phí, chạy ngay trong trình duyệt.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%233D2A8C'/><path d='M9 17l5 5 10-13' stroke='%23FFE45C' stroke-width='4' fill='none'/></svg>">
+<link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Tới nội dung chính</a>
+<header class="top"><a class="brand" href="index.html">Nghĩ Rồi Code</a>
+<nav aria-label="Chính"><a href="#play">Bẻ code</a><a href="bai-mau.html">Bài mẫu</a><a href="#so">Sổ dấu hiệu</a></nav></header>
+<main id="main">
+<section class="paper" id="play">
+  <div class="wrap">
+    <h1>Code này sai. Bạn chứng minh được không?</h1>
+    <p class="lead">Chương trình dưới đây trông rất ổn và qua được test ví dụ. Hãy nhập một input khiến nó in ra kết quả sai.</p>
+    <div id="tabs" class="tabs" role="group" aria-label="Chọn màn"></div>
+    <div id="stage"></div>
+    <noscript><p>Trang cần JavaScript để chạy. Hãy bật JavaScript rồi tải lại.</p></noscript>
+  </div>
+</section>
+<section class="wrap split">
+  <div>
+    <h2>Giải trọn một bài thi, qua 5 cửa</h2>
+    <p>Đếm đoạn con có tổng bằng K, với 200.000 số có cả số âm. Ô viết code chỉ mở khi bạn đã biết mình sẽ viết gì.</p>
+    <p><a class="btn" id="lesson-link" href="bai-mau.html">Vào bài mẫu</a></p>
+  </div>
+  <ol class="gates">
+    <li><strong>Hiểu đề</strong> Tự tìm đáp án của một ví dụ nhỏ.</li>
+    <li><strong>Đọc giới hạn</strong> Từ n suy ra cách nào kịp giờ.</li>
+    <li><strong>Chọn hướng</strong> Chọn thuật toán, rồi xem nó chạy từng bước.</li>
+    <li><strong>Viết code</strong> C++ thật, chấm theo subtask ngay trên máy bạn.</li>
+    <li><strong>Nhìn lại</strong> Ghi dấu hiệu để lần sau nhận ra dạng bài.</li>
+  </ol>
+</section>
+<section class="wrap" id="so">
+  <h2>Sổ dấu hiệu</h2>
+  <p>Người giỏi không nhớ lời giải, họ nhớ dấu hiệu. Mỗi lần bẻ được code, sổ có thêm một dòng.</p>
+  <div id="book"></div>
+  <p><button type="button" class="quiet" id="reset" hidden>Xóa tiến độ trên máy này</button></p>
+</section>
+</main>
+<footer class="wrap"><p>Tiến độ chỉ lưu trong trình duyệt này. Trang không thu thập dữ liệu và không cần đăng ký.</p>
+<p>Muốn luyện thêm bài: <a href="https://lqdoj.edu.vn">LQDOJ</a>, <a href="https://oj.vnoi.info">VNOJ</a>, <a href="https://cses.fi/problemset/">CSES</a>. Học lý thuyết: <a href="https://wiki.vnoi.info">VNOI Wiki</a>.</p></footer>
+<script type="module" src="js/home.js"></script>
+</body></html>

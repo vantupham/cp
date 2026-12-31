@@ -1,0 +1,3 @@
+- `vendor/clang`: gói npm `@yowasp/clang` 22.0.0-git20695-13 (package.json ghi ISC; README của gói ghi Apache 2.0, giống LLVM). Hai file `.bin` là bản nén gzip của `llvm.core.wasm` và `llvm-resources.tar`, nội dung không đổi. Nguồn: https://github.com/YoWASP/clang
+- `vendor/editor.js`: CodeMirror 6, giấy phép MIT.
+- `fonts/`: Be Vietnam Pro, Bricolage Grotesque, JetBrains Mono, Pangolin, giấy phép SIL OFL 1.1.
