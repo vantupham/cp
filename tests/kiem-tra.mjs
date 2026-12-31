@@ -4,6 +4,8 @@ import { lessons } from '../js/data/lessons/index.js';
 import { stages } from '../js/data/stages.js';
 import { same, firstDiff } from '../js/compare.js';
 import { read, reader } from '../js/widgets/reader.js';
+import { changedLines, pickable } from '../js/challenge.js';
+import { partId } from '../js/next.js';
 import { cards } from '../js/data/cards.js';
 import { solve } from '../js/data/lessons/doan-con-tong-k.js';
 import { execFileSync } from 'node:child_process';
@@ -74,6 +76,12 @@ const slowLesson = {
   'diem-trung-binh': t => (t.a.reduce((a, b) => a + b) / t.a.length).toFixed(2),
   // Với mỗi lệnh HOI, cộng lại từ đầu.
   'so-quy': t => t.q.flatMap((l, i) => (l !== 'HOI' ? [] : [t.q.slice(0, i).reduce((s, x) => s + Number(x.replace('THU ', '').replace('CHI ', '-').replace('HOI', '0')), 0)])).join('\n'),
+  'thu-thach-0-1': t => { let r = 0; for (let i = t.a.length - 1; i > 0; i--) if (t.a[i] - t.a[i - 1] > 0) r++; return r; },
+  'thu-thach-0-2': t => { for (let x = 1001; x >= -1001; x -= 2) if (t.a.includes(x)) return x; return 'KHONG'; },
+  'thu-thach-0-3': t => { const m = Math.max(...t.v.map(s => s.length)); return t.v.find(s => s.length === m); },
+  'thu-thach-0-4': t => t.v.map(s => Math.max(...s.split(/[HB]/).map(x => x.length))).join('\n'),
+  // Chia tay từng chữ số, tới chữ số thứ ba rồi mới làm tròn.
+  'thu-thach-0-5': t => { let s = 0n, m = 0n; for (const [a, b] of t.v) { s += BigInt(a); m += BigInt(b) * BigInt(a); } const chu = [m / s]; let r = m % s; for (let i = 0; i < 2; i++) { r *= 10n; chu.push(r / s); r %= s; } let x = chu[0] * 100n + chu[1] * 10n + chu[2]; if (r * 2n > s) x++; return `${x / 100n}.${String(x % 100n).padStart(2, '0')}`; },
   'dot-nong': t => dotNong(t.a),
   'thu-khoa': t => { const s = t.v.map(x => x.d.reduce((a, b) => a + b)); return t.v[s.indexOf(Math.max(...s))].ten; },
   'doi-mili-giay': t => { let r = 0; for (let i = 0; i < t.d; i++) r += 86400000; return r; },
@@ -82,7 +90,16 @@ const slowLesson = {
   'tich-chia-du': t => { const [a, b, c, m] = t.v.map(BigInt); return mulmod(mulmod(a, b, m), c, m); },
   'tong-tien': t => t.v.reduce((s, [a, b]) => s + BigInt(a) * BigInt(b), 0n), 'doan-con-tong-k': t => t.a.length <= 5000 ? slow(t.a, t.K) : null };
 const loaded = [];
-for (const e of lessons) { const { lesson } = await e.load(); check(lesson.id === e.id && lesson.title === e.title, e.id + ': id, title phải khớp với index.js'); check(slowLesson[e.id], e.id + ': thiếu vét cạn trong slowLesson'); loaded.push(lesson); }
+for (const e of lessons) { const { lesson } = await e.load(); check(lesson.id === e.id && lesson.title === e.title, e.id + ': id, title phải khớp với index.js'); const ds = lesson.programs ? lesson.programs.map((p, k) => ({ ...p, id: partId(e.id, k) })) : [lesson];
+  check((e.count || 1) === ds.length, e.id + ': count trong index.js không khớp');
+  for (const l of ds) { check(slowLesson[l.id], l.id + ': thiếu vét cạn trong slowLesson'); loaded.push(l); } }
+// Thử thách: mỗi dòng chọn được phải là lỗi hoặc có lời giải thích, và không vừa là cả hai.
+for (const { id, bugs, innocent, problem } of loaded.filter(l => l.bugs)) {
+  const ds = [...new Set(problem.starter.split('\n').filter(pickable).map(x => x.trim()))], loi = bugs.flatMap(b => b.at);
+  for (const x of ds) check(loi.includes(x) !== x in innocent, `${id}: dòng "${x}" cần đúng một lời giải thích`);
+  for (const x of [...loi, ...Object.keys(innocent)]) check(ds.includes(x), `${id}: không có dòng "${x}" trong code`);
+  check(changedLines(problem.starter, problem.solution) === bugs.length, id + ': cách sửa mẫu phải đổi đúng một dòng cho mỗi lỗi');
+}
 for (const l of [...levels, ...loaded.filter(x => x.review).map(x => x.review.level)]) {
   const exe = build(l.id, wrap(l.cpp)); let broke = 0, min = Infinity;
   for (let i = 0; i < 1500; i++) { const p = gen[l.id](); const w = l.wrong(p), r = l.right(p);

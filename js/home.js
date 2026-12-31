@@ -31,7 +31,7 @@ function drawBook() {
 function drawLink() {
   const l = nextLesson() || lessons[0];
   $('lesson-link').textContent = lessonAction(l.id); $('lesson-link').href = lessonUrl(l.id);
-  $('lesson-summary').textContent = (l.kind === 'practice' ? `Bài luyện "${l.title}". ` : '') + l.summary;
+  $('lesson-summary').textContent = (l.kind ? `${l.kind === 'practice' ? 'Bài luyện' : 'Thử thách'} "${l.title}". ` : '') + l.summary;
 }
 function open(i, focus) {
   if (!shown.includes(i)) shown = [i, ...others(i)].slice(0, SHOW).sort((a, b) => a - b);

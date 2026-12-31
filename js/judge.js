@@ -7,8 +7,9 @@ const remark = (t, bad) => h('p', { class: 'remark' + (bad ? ' bad' : '') }, t);
 const SLOW = 'Đếm xem code làm bao nhiêu bước với n này, và có vòng lặp nào không dừng không.';
 const OVERFLOW = 'Có một phép tính vượt quá sức chứa của kiểu int. Xem lại các biến chứa tổng và đáp án.';
 
+/** quiet: dùng cho thử thách, chỉ báo test sai mà không nói nguyên nhân. */
 /** Ô viết code, chạy thử và chấm theo subtask. onFull(foot) được gọi khi đạt 100 điểm. Trả về foot, chỗ để đặt nút đi tiếp. */
-export function mountJudge(box, { problem, tips, code, save, onFull, extra, goTo }) {
+export function mountJudge(box, { problem, tips, code, save, onFull, extra, goTo, quiet }) {
   const { makeTests, subtasks, sample, starter, solution, size, describe, slowHint = SLOW, overflowHint = OVERFLOW, selfRead, revisit } = problem;
   let warns = [], busy = false, tries = 0, hint = 0, ed;
   const host = h('div', { class: 'editor' }), out = h('div', { class: 'result', 'aria-live': 'polite' }), foot = h('div');
@@ -30,14 +31,14 @@ export function mountJudge(box, { problem, tips, code, save, onFull, extra, goTo
     out.replaceChildren(remark('Code chưa biên dịch được.', true), h('ul', { class: 'plain' }, es.map(e => h('li', {}, h('strong', {}, `Dòng ${e.line}. `), e.text, h('span', { class: 'raw' }, e.raw)))), es.length ? '' : h('pre', {}, r.log.slice(0, 1500)));
     return null;
   }
-  const warnBox = () => (warns.length ? h('div', { class: 'warns' }, h('p', {}, h('strong', {}, 'Code chạy được, nhưng có chỗ đáng ngờ:')), h('ul', { class: 'plain' }, warns.map(w => h('li', {}, h('strong', {}, `Dòng ${w.line}. `), w.text)))) : '');
-  async function tryRun() { await tryInput(); if (warns.length && !out.querySelector('.raw')) out.append(warnBox()); }
+  const warnBox = () => (warns.length && !quiet ? h('div', { class: 'warns' }, h('p', {}, h('strong', {}, 'Code chạy được, nhưng có chỗ đáng ngờ:')), h('ul', { class: 'plain' }, warns.map(w => h('li', {}, h('strong', {}, `Dòng ${w.line}. `), w.text)))) : '');
+  async function tryRun() { await tryInput(); if (warns.length && !quiet && !out.querySelector('.raw')) out.append(warnBox()); }
   async function tryInput() {
     warns = [];
     const m = await build(); if (!m) return;
     const r = await run(m, mine.value + '\n');
     if (r.status === 'tle') return out.replaceChildren(remark('Chạy quá 3 giây nên đã dừng.', true), h('p', {}, 'Kiểm tra xem có vòng lặp nào không bao giờ kết thúc không.'));
-    if (r.status === 're') return out.replaceChildren(remark('Chương trình dừng giữa chừng.', true), h('p', {}, explainCrash(r)));
+    if (r.status === 're') return out.replaceChildren(remark('Chương trình dừng giữa chừng.', true), quiet ? '' : h('p', {}, explainCrash(r)));
     out.replaceChildren(h('p', {}, `Chương trình in ra, sau ${Math.round(r.ms)} mili giây:`), h('pre', {}, r.stdout.slice(0, 2000) || '(không in gì)'),
       mine.value.trim() === sample.stdin.trim() ? h('div', {}, same(r.stdout, sample.want) ? h('p', {}, 'Khớp với ví dụ. Nộp thử xem.') : sample.want.includes('\n') ? [h('p', {}, 'Ví dụ này cần in ra:'), h('pre', {}, sample.want)] : h('p', {}, `Ví dụ này cần in ra ${sample.want}.`)) : '');
   }
@@ -65,14 +66,14 @@ export function mountJudge(box, { problem, tips, code, save, onFull, extra, goTo
     out.append(warnBox());
     const say = h('div', { class: 'diag' }, h('h3', {}, 'Vấn đề đầu tiên')); out.append(say);
     const t = tests[bad.i];
-    if (bad.r.status === 'tle') say.append(h('p', {}, `${size ? `Với n = ${fmt(size(t))}` : describe(t)}, code chạy quá 3 giây. ${slowHint}`));
-    else if (bad.r.status === 're') say.append(h('p', {}, explainCrash(bad.r)));
+    if (bad.r.status === 'tle') say.append(h('p', {}, `${size ? `Với n = ${fmt(size(t))}` : describe(t)}, code chạy quá 3 giây. ${quiet ? '' : slowHint}`));
+    else if (bad.r.status === 're') say.append(h('p', {}, quiet ? `${describe(t)}: chương trình dừng giữa chừng.` : explainCrash(bad.r)));
     else {
       const d = firstDiff(bad.r.stdout, t.want), cut = s => (s.length > 60 ? s.slice(0, 60) + '…' : s);
       if (d.layout) say.append(h('p', {}, `${describe(t)}: các giá trị in ra đều đúng, nhưng sai chỗ xuống dòng hoặc dấu cách. ${t.want.includes('\n') ? `Output cần đúng ${t.want.split('\n').length} dòng.` : ''}`));
       else if (d.want === undefined) say.append(h('p', {}, `${describe(t)}: output chỉ có ${d.line - 1} dòng, code in thừa dòng "${cut(d.got)}".`));
       else say.append(h('p', {}, `${describe(t)}: ${d.many ? `ở dòng ${d.line} của output, ` : ''}cần ${/^-?\d+$/.test(d.want) ? fmt(d.want) : cut(d.want)}, code in ra ${d.got === undefined ? 'không gì cả' : cut(d.got) || 'một dòng trống'}.`));
-      const o = d.layout ? {} : await compile(src, { overflow: true });
+      const o = d.layout || quiet ? {} : await compile(src, { overflow: true });
       if (o.ok) { const r2 = await run(o.wasm, t.stdin, 6000); 
         // cin đọc số quá lớn vào int thì ra 2147483647, bản dò không thấy.
         const big = (t.stdin.match(/\d{10,}/g) || []).find(x => Number(x) > 2147483647);
@@ -84,12 +85,12 @@ export function mountJudge(box, { problem, tips, code, save, onFull, extra, goTo
   }
   const hintBox = h('ol', { class: 'hints' }), bHint = h('button', { type: 'button', class: 'quiet', onclick: () => { hintBox.append(h('li', {}, tips[hint++])); if (hint >= tips.length) bHint.remove(); } }, 'Gợi ý');
   const sol = h('details', { class: 'sol' }, h('summary', {}, 'Xem lời giải mẫu'), h('p', {}, 'Đọc cho hiểu, đóng lại, rồi tự viết. Chép lại thì mai sẽ quên.'), h('div', { class: 'board' }, codeBlock(solution)));
-  const reset = h('button', { type: 'button', class: 'quiet', onclick: () => { if (confirm('Thay code hiện tại bằng khung ban đầu?')) ed.set(starter); } }, 'Về khung ban đầu');
-  box.append(h('p', {}, (selfRead ? 'Lần này bạn tự viết cả phần đọc input. ' : 'Phần đọc input đã viết sẵn. ') + 'Lần bấm chạy đầu tiên sẽ tải trình biên dịch C++, khoảng 27 MB, nên dùng Wi-Fi. Các lần sau dùng lại bản đã lưu.'),
-    h('details', {}, h('summary', {}, 'Xem lại đề'), document.getElementById('de').cloneNode(true)), extra || '', host,
+  const reset = h('button', { type: 'button', class: 'quiet', onclick: () => { if (confirm(quiet ? 'Thay code hiện tại bằng code sai ban đầu?' : 'Thay code hiện tại bằng khung ban đầu?')) ed.set(starter); } }, quiet ? 'Về code ban đầu' : 'Về khung ban đầu');
+  box.append(h('p', {}, (quiet ? 'Code sai đã có sẵn trong ô dưới đây. Sửa rồi nộp. ' : selfRead ? 'Lần này bạn tự viết cả phần đọc input. ' : 'Phần đọc input đã viết sẵn. ') + 'Lần bấm chạy đầu tiên sẽ tải trình biên dịch C++, khoảng 27 MB, nên dùng Wi-Fi. Các lần sau dùng lại bản đã lưu.'),
+    quiet ? '' : h('details', {}, h('summary', {}, 'Xem lại đề'), document.getElementById('de').cloneNode(true)), extra || '', host,
     h('div', { class: 'row' }, bJudge, bHint, reset), hintBox,
     h('div', { class: 'own' }, h('label', { for: 'own' }, 'Input để chạy thử'), mine, bRun), load, out, foot);
-  box.querySelector('.statement').removeAttribute('id');
+  box.querySelector('.statement')?.removeAttribute('id');
   import('../vendor/editor.js').then(m => { ed = m.createEditor(host, code || starter, c => save(c)); })
     .catch(() => { const t = h('textarea', { rows: 20, class: 'plain-ed', 'aria-label': 'Ô viết code C++' }); t.value = code || starter; t.oninput = () => save(t.value); host.append(t); ed = { get: () => t.value, set: s => { t.value = s; save(s); } }; });
   return foot;

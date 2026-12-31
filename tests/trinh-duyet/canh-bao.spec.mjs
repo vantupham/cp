@@ -26,7 +26,7 @@ test('mỗi lỗi hay gặp có lời nhắc đúng dòng', async ({ page }) => 
 });
 
 test('khung ban đầu và lời giải mẫu của mọi bài không bị cảnh báo', async ({ page }) => {
-  const code = []; for (const l of lessons) { const { problem: p } = (await l.load()).lesson; code.push([l.id + ', khung', p.starter], [l.id + ', lời giải', p.solution]); }
+  const code = []; for (const l of lessons) { const { lesson } = await l.load(); for (const { problem: p } of lesson.programs || [lesson]) code.push([l.id + ', khung', p.starter], [l.id + ', lời giải', p.solution]); }
   await page.goto('css/style.css');
   const loi = await page.evaluate(async code => { const { compile, readWarnings } = await import('/cp/js/runner.js'), o = []; for (const [ten, c] of code) { const r = await compile(c); if (!r.ok || readWarnings(r.log).length) o.push(ten + ': ' + r.log); } return o; }, code);
   expect(loi).toEqual([]);

@@ -5,6 +5,7 @@ import { lessons, lessonUrl } from './data/lessons/index.js';
 import { nextLesson } from './next.js';
 import { cardOf } from './card.js';
 import { pythonTable } from './reference.js';
+import { mountChallenge } from './challenge.js';
 import { mountJudge } from './judge.js';
 
 // Khung 5 cửa của bài học và khung 2 bước của bài luyện. Nội dung nằm ở js/data/lessons/<id>.js.
@@ -131,7 +132,8 @@ async function start() {
   if (entry.kind === 'practice') { titles = ['Đoán trước', 'Viết code']; builders = [step1, step2]; unit = 'Bước'; }
   document.title = `${lesson.title} | Nghĩ Rồi Code`;
   head.replaceChildren(h('h1', {}, lesson.title), h('div', { class: 'statement', id: 'de', html: lesson.statement }));
-  draw();
+  if (entry.kind === 'challenge') { head.querySelector('.statement').removeAttribute('id'); mountChallenge(root, lesson, { nextButton }); }
+  else draw();
   // Tab khác vừa nhập hoặc xóa tiến độ: mở lại bài, để code cũ ở đây không ghi đè lên.
   store.onExternal(replaced => { if (replaced) location.reload(); });
 }

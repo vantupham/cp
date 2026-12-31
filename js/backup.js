@@ -20,7 +20,8 @@ export function parse(text) {
   const data = clean(x.data);
   return hasProgress(data) ? { data } : { error: 'File không có tiến độ nào để nhập.' };
 }
+/** Các chương trình trong một thử thách (thu-thach-0-1, ...) không đếm riêng. */
 /** Ví dụ: "3 màn đã bẻ và 1 bài học". */
 export function summary(s) {
-  return `${Object.keys(s.broken).length} màn đã bẻ và ${Object.values(s.lessons).filter(started).length} bài học`;
+  return `${Object.keys(s.broken).length} màn đã bẻ và ${Object.entries(s.lessons).filter(([id, l]) => started(l) && !/^thu-thach-\d+-\d+$/.test(id)).length} bài học`;
 }
