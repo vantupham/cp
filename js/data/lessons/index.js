@@ -4,6 +4,7 @@
 // kind: 'challenge' là thử thách cuối chặng, count là số chương trình phải sửa. id có dạng thu-thach-<chặng>.
 const cpp = id => () => import('./luyen-cpp.js').then(m => ({ lesson: m.practices[id] }));
 const vaoRa = id => () => import('./luyen-vao-ra.js').then(m => ({ lesson: m.practices[id] }));
+const doPhucTap = id => () => import('./luyen-do-phuc-tap.js').then(m => ({ lesson: m.practices[id] }));
 const tranSo = id => () => import('./luyen-tran-so.js').then(m => ({ lesson: m.practices[id] }));
 export const lessons = [
   { id: 'dot-nong', title: 'Đợt nóng dài nhất', stage: 0, summary: 'Biến, if, vòng lặp và vector trong C++, qua một bài đếm ngày nóng liên tiếp.', load: () => import('./dot-nong.js') },
@@ -22,6 +23,11 @@ export const lessons = [
   { id: 'so-sanh-phan-so', title: 'So sánh hai phân số', stage: 0, kind: 'practice', summary: 'Hai phân số lệch nhau rất ít. Chia ra số thập phân là sai.', load: tranSo('so-sanh-phan-so') },
   { id: 'tich-chia-du', title: 'Tích ba số chia lấy dư', stage: 0, kind: 'practice', summary: 'Lần này long long cũng không đủ chứa.', load: tranSo('tich-chia-du') },
   { id: 'thu-thach-0', title: 'Sửa 5 chương trình lỗi', stage: 0, kind: 'challenge', count: 5, summary: 'Năm chương trình trông ổn nhưng đều có lỗi. Tìm dòng sai rồi sửa.', load: () => import('./thu-thach-0.js') },
+  { id: 'hang-rao', title: 'Hàng rào ngắn nhất', stage: 1, summary: 'Cùng một bài, ba cách làm: hàng trăm triệu năm, gần 3 giờ, hay 10 mili giây.', load: () => import('./hang-rao.js') },
+  { id: 'nhieu-uoc', title: 'Số nhiều ước nhất', stage: 1, kind: 'practice', summary: 'Hai vòng lặp lồng nhau, nhưng không phải n² bước.', load: doPhucTap('nhieu-uoc') },
+  { id: 'nhieu-nguyen-to', title: 'Nhiều số nguyên tố', stage: 1, kind: 'practice', summary: 'Có 1.000 câu hỏi thì số bước cũng nhân lên 1.000.', load: doPhucTap('nhieu-nguyen-to') },
+  { id: 'xep-hang', title: 'Xếp hàng mua vé', stage: 1, kind: 'practice', summary: 'Một dòng code có thể giấu cả triệu bước.', load: doPhucTap('xep-hang') },
+  { id: 'ghe-da-ngoi', title: 'Ghế đã ngồi', stage: 1, kind: 'practice', summary: 'Đánh dấu bằng mảng thay vì tìm lại từ đầu.', load: doPhucTap('ghe-da-ngoi') },
   { id: 'doan-con-tong-k', title: 'Đoạn con có tổng K', stage: 2, summary: 'Đếm đoạn con có tổng bằng K, với 200.000 số có cả số âm.', load: () => import('./doan-con-tong-k.js') }
 ];
 export const lessonUrl = id => `bai-hoc.html?id=${encodeURIComponent(id)}`;

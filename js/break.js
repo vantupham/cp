@@ -10,6 +10,7 @@ function timeline({ v, wrong, right }, judged) {
 
 export function mountBreak(root, level, { onBroken, next } = {}) {
   let tries = 0, hint = 0;
+  const amount = level.amount || (s => `${fmt(s)} ${level.unit}`);
   const saved = store.get().broken[level.id];
   const inputs = {}, live = h('div', { class: 'live' }), err = h('p', { class: 'err', role: 'alert' }), result = h('div', { class: 'result', 'aria-live': 'polite' });
   const values = () => Object.fromEntries(level.fields.map(f => [f.key, inputs[f.key].value.replace(/[−–]/g, '-')]));
@@ -42,7 +43,7 @@ export function mountBreak(root, level, { onBroken, next } = {}) {
     result.replaceChildren(compare, extra || '',
       h('p', { class: 'remark' }, `Bẻ được rồi, sau ${tries} lần thử!`),
       h('p', {}, h('strong', {}, 'Vì sao sai. '), level.why), h('p', {}, h('strong', {}, 'Cách sửa. '), level.fix),
-      h('p', {}, size > level.par ? `Bạn dùng ${fmt(size)} ${level.unit}. Thử thách thêm: bẻ bằng ${fmt(level.par)} ${level.unit}.` : `Phản ví dụ gọn nhất có thể: ${fmt(size)} ${level.unit}.`),
+      h('p', {}, size > level.par ? `Bạn dùng ${amount(size)}. Thử thách thêm: bẻ bằng ${amount(level.par)}.` : `Phản ví dụ gọn nhất có thể: ${amount(size)}.`),
       next ? next() : '');
     onBroken && onBroken();
   };
@@ -50,7 +51,7 @@ export function mountBreak(root, level, { onBroken, next } = {}) {
     h('div', { class: 'board' }, codeBlock(level.cpp, 'Code có lỗi')),
     h('form', { class: 'bench', onsubmit: submit, novalidate: true },
       h('p', { class: 'task' }, level.task), h('p', { class: 'rules' }, level.rules + '.'),
-      saved ? h('p', { class: 'rules' }, `Bạn đã bẻ màn này. Gọn nhất: ${fmt(saved.size)} ${level.unit}.`) : null,
+      saved ? h('p', { class: 'rules' }, `Bạn đã bẻ màn này. Gọn nhất: ${amount(saved.size)}.`) : null,
       h('div', { class: 'fields' }, fields), err, live,
       h('div', { class: 'row' }, h('button', { type: 'submit' }, 'Chạy thử'), hintBtn), hintBox, result)));
   preview();

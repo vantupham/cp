@@ -17,5 +17,11 @@ export const cards = [
     ['a và b là int, đều bằng 100.000. long long s = a * b; có tràn không?', 'Có. int nhân int được tính bằng int, rồi mới cất vào s. Sửa thành (long long)a * b.'],
     ['n là int, bằng 50.000. int s = n * (n - 1) / 2; đáp án vừa int. Có tràn không?', 'Có. Máy nhân trước, và n * (n - 1) là khoảng 2,5 tỷ. Sửa thành 1LL * n * (n - 1) / 2.'],
     ['Khi tràn số, chương trình có báo lỗi không?', 'Không. Nó chạy tiếp với một số sai, thường là số âm hoặc số trông vô lý.']
+  ] },
+  { lesson: 'hang-rao', title: 'Độ phức tạp', items: [
+    ['n cỡ nào thì dùng được cách nào, trong khoảng 1 giây?', 'n tới 500: O(n³). Tới 10.000: O(n²). Tới 1 triệu: O(n log n). Tới 100 triệu: O(n). Lớn hơn nữa: O(√n) hoặc O(log n).'],
+    ['Hai vòng lặp lồng nhau có phải luôn là O(n²)?', 'Không. Hãy cộng số lần chạy của vòng trong. Ví dụ j nhảy từng bước i thì tổng chỉ là O(n log n).'],
+    ['Đo tốc độ của code có break bằng input nào?', 'Input làm break không xảy ra, hoặc xảy ra muộn nhất. Ví dụ số nguyên tố, khi code dừng ở ước đầu tiên.'],
+    ['Lệnh nào trông như một bước nhưng tốn tới n bước?', 'erase và insert ở đầu vector, find trên vector, s = s + c với chuỗi dài, và sort (n log n bước).']
   ] }
 ];

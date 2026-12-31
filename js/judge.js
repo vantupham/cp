@@ -10,7 +10,7 @@ const OVERFLOW = 'Có một phép tính vượt quá sức chứa của kiểu i
 /** quiet: dùng cho thử thách, chỉ báo test sai mà không nói nguyên nhân. */
 /** Ô viết code, chạy thử và chấm theo subtask. onFull(foot) được gọi khi đạt 100 điểm. Trả về foot, chỗ để đặt nút đi tiếp. */
 export function mountJudge(box, { problem, tips, code, save, onFull, extra, goTo, quiet }) {
-  const { makeTests, subtasks, sample, starter, solution, size, describe, slowHint = SLOW, overflowHint = OVERFLOW, selfRead, revisit } = problem;
+  const { makeTests, subtasks, sample, starter, solution, size, describe, slowHint = SLOW, overflowHint = OVERFLOW, selfRead, revisit, recheck } = problem;
   let warns = [], busy = false, tries = 0, hint = 0, ed;
   const host = h('div', { class: 'editor' }), out = h('div', { class: 'result', 'aria-live': 'polite' }), foot = h('div');
   const mine = h('textarea', { id: 'own', rows: Math.min(8, Math.max(2, sample.stdin.trim().split('\n').length)), spellcheck: 'false' }); mine.value = sample.stdin.trim();
@@ -61,7 +61,14 @@ export function mountJudge(box, { problem, tips, code, save, onFull, extra, goTo
     }
     const score = subtasks.reduce((s, x, k) => s + (marks.every((m, i) => tests[i].sub !== k || m === 'ok') ? x.points : 0), 0);
     out.prepend(remark(score === 100 ? '100 điểm. Trọn vẹn!' : `${score} điểm.`, score < 60));
-    if (score === 100) { onFull(foot); return; }
+    if (score === 100) {
+      onFull(foot);
+      // Tràn số có dấu là hành vi không xác định: ở đây có thể vẫn đúng nhờ trình biên dịch, sang nơi khác lại sai.
+      if (recheck === undefined) return;
+      const o = await compile(src, { overflow: true });
+      if (o.ok && (await run(o.wasm, tests[recheck].stdin, 6000)).status === 're') out.append(h('div', { class: 'warns' }, h('p', {}, h('strong', {}, 'Đúng ở đây, nhưng code có chỗ tràn số. '), `${describe(tests[recheck])}: ${overflowHint} Trình biên dịch của trang này tình cờ vẫn cho kết quả đúng. Nộp ở trang khác, code có thể sai hoặc chạy mãi không dừng.`)));
+      return;
+    }
     // chẩn đoán lỗi đầu tiên
     out.append(warnBox());
     const say = h('div', { class: 'diag' }, h('h3', {}, 'Vấn đề đầu tiên')); out.append(say);

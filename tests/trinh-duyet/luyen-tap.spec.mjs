@@ -3,8 +3,9 @@ import { test, expect, datTienDo, doc, baiV2, nop, V2 } from './chung.mjs';
 import { practices as tranSo } from '../../js/data/lessons/luyen-tran-so.js';
 import { practices as cpp } from '../../js/data/lessons/luyen-cpp.js';
 import { practices as vaoRa } from '../../js/data/lessons/luyen-vao-ra.js';
-const practices = { ...cpp, ...vaoRa, ...tranSo };
-const viet = (id, code) => { const s = practices[id].problem.starter, r = s.replace('    // Viết phần của bạn ở đây\n', `    ${code}\n`); if (r === s) throw new Error('Không thấy chỗ viết code'); return r; };
+import { practices as phucTap } from '../../js/data/lessons/luyen-do-phuc-tap.js';
+const practices = { ...cpp, ...vaoRa, ...tranSo, ...phucTap };
+const viet = (id, code) => { const s = practices[id].problem.starter, r = s.replace(/ {4,8}\/\/ (Viết phần của bạn ở đây|Nếu x là số nguyên tố thì tăng dem)\n/, () => `    ${code}\n`); if (r === s) throw new Error('Không thấy chỗ viết code'); return r; };
 const kq = page => page.locator('#cua-2 .result');
 async function cham(page, id, code, diem) {
   await datTienDo(page, baiV2(2, code, id));
@@ -26,7 +27,20 @@ const capS = j => `int dem = 0; for (int i = 0; i < n; i++) for (int j = ${j}; j
 const nhietDo = (truoc, trong, cuoi) => `int t; cin >> t; ${truoc} while (t--) { int n; cin >> n; ${trong} for (int i = 0; i < n; i++) { int x; cin >> x; a = max(a, x); b = min(b, x); } cout << a - b${cuoi}; }`;
 const diemTB = ra => `int n; cin >> n; int tong = 0; for (int i = 0; i < n; i++) { int x; cin >> x; tong += x; } ${ra}`;
 const quy = than => `int q; cin >> q; int quy = 0; while (q--) { ${than} }`;
+const nt = dk => `bool ok = x > 1; for (int i = 2; ${dk}; i++) if (x % i == 0) { ok = false; break; } if (ok) dem++;`;
+const uoc = (dk, cong, hon = '>') => `int b = 0, r = 0; for (int x = 1; x <= n; x++) { int d = 0; for (int i = 1; ${dk}; i++) if (x % i == 0) d += ${cong}; if (d ${hon} b) { b = d; r = x; } } cout << r;`;
 for (const [id, ten, code, diem, bao] of [
+  ['nhieu-uoc', 'thử mọi i tới x', uoc('i <= x', '1'), 30, 'n = 300.000, code chạy quá 3 giây. Đang đếm ước của từng số'],
+  ['nhieu-uoc', 'thử i tới căn của x', uoc('i * i <= x', '1 + (i * i != x)'), 60, 'n = 12.000.000, code chạy quá 3 giây.'],
+  ['nhieu-uoc', 'lấy số lớn hơn khi bằng nhau', uoc('i <= x', '1', '>='), 0, 'cần 6, code in ra 10.'],
+  ['nhieu-nguyen-to', 'thử mọi i tới x', nt('i < x'), 40, '1.000 số, lớn nhất là 999.999.937, code chạy quá 3 giây.'],
+  ['nhieu-nguyen-to', 'bỏ sót bình phương', nt('i * i < x'), 0, 'Các số 7, 1, 9, 2: cần 2, code in ra 3.'],
+  ['nhieu-nguyen-to', 'coi 1 là số nguyên tố', nt('i * i <= x').replace('x > 1', 'true'), 0, 'Các số 7, 1, 9, 2: cần 2, code in ra 3.'],
+  ['xep-hang', 'xóa ở đầu vector', 'vector<int> a; for (int i = 1; i <= n; i++) a.push_back(i); while (a.size() > 1) { a.erase(a.begin()); a.push_back(a[0]); a.erase(a.begin()); } cout << a[0];', 40, 'n = 1.000.000, code chạy quá 3 giây. Nếu bạn dùng erase'],
+  ['xep-hang', 'dời vị trí đầu thay vì xóa', 'vector<int> a; for (int i = 1; i <= n; i++) a.push_back(i); size_t d = 0; while (a.size() - d > 1) { int x = a[d + 1]; a.push_back(x); d += 2; } cout << a[d];', 100],
+  ['ghe-da-ngoi', 'tìm lại từ đầu', 'vector<int> v; int x = 0; while (find(v.begin(), v.end(), x) == v.end()) { v.push_back(x); x = (a * x + c) % m; } cout << v.size();', 40, 'm = 1.000.000, a = 21, c = 7, code chạy quá 3 giây.'],
+  ['ghe-da-ngoi', 'dùng set', 'set<int> v; int x = 0; while (v.insert(x).second) x = (a * x + c) % m; cout << v.size();', 100],
+  ['ghe-da-ngoi', 'chỉ dừng khi về ghế 0', 'int x = c % m, d = 1; while (x != 0) { d++; x = (a * x + c) % m; } cout << d;', 0, 'm = 10, a = 2, c = 1, code chạy quá 3 giây.'],
   ['chenh-lech', 'quên đặt lại biến', nhietDo('int a = -100, b = 100;', '', ' << "\\n"'), 40, 'ở dòng 2 của output, cần 1, code in ra 13.'],
   ['chenh-lech', 'quên xuống dòng', nhietDo('', 'int a = -100, b = 100;', ''), 40, 'sai chỗ xuống dòng hoặc dấu cách. Output cần đúng 2 dòng.'],
   ['chenh-lech', 'in cách nhau dấu cách', nhietDo('', 'int a = -100, b = 100;', ' << " "'), 40, 'Output cần đúng 2 dòng.'],

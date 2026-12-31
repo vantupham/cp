@@ -21,8 +21,8 @@ test('máy mới: chia chặng, trạng thái, bài nên làm', async ({ page })
   await expect(page.locator('.items li')).toHaveCount(lessons.length + levels.length);
   await expect(muc(page, 'Đoạn con có tổng K').locator('.status')).toHaveText('Chưa học');
   await expect(page.locator('#chang-4 .status')).toHaveText(['Chưa bẻ', 'Chưa bẻ']);
-  await expect(page.locator('.soon')).toContainText('chặng 1 (Đo lường)');
-  await expect(page.locator('#chang-1')).toHaveCount(0);
+  await expect(page.locator('.soon')).toContainText('chặng 3 (Tìm kiếm)');
+  await expect(page.locator('#chang-3')).toHaveCount(0);
   await page.locator('#next .btn').click();
   await expect(page.locator('h1')).toHaveText('Đợt nóng dài nhất');
 });
@@ -59,7 +59,7 @@ test('nhiều bài: xếp theo chặng, chọn đúng bài tiếp theo ở cả 
   await nen({ 'bai-d': bai(2) }, 'Bài D', 'Làm tiếp từ cửa 2'); // học dở đi trước bài chưa học
   await nen({ 'bai-d': bai(2), 'bai-b': bai(4) }, 'Bài B', 'Làm tiếp từ cửa 4');
   await page.goto('danh-sach.html');
-  await expect(page.locator('.stage h2')).toHaveText(['Chặng 0. Khởi động', 'Chặng 2. Dãy số', 'Chặng 4. Lựa chọn', 'Chặng 5. Quy hoạch động']);
+  await expect(page.locator('.stage h2')).toHaveText(['Chặng 0. Khởi động', 'Chặng 1. Đo lường', 'Chặng 2. Dãy số', 'Chặng 4. Lựa chọn', 'Chặng 5. Quy hoạch động']);
   await expect(page.locator('#chang-0 .item')).toHaveText(['Bài A', 'Bài B', ...levels.filter(l => l.stage === 0).map(l => l.title)]);
 
   await datTienDo(page, luu({ [BAI]: bai(5), 'bai-a': bai(5, true) }));

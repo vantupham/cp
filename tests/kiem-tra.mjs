@@ -6,6 +6,7 @@ import { same, firstDiff } from '../js/compare.js';
 import { read, reader } from '../js/widgets/reader.js';
 import { changedLines, pickable } from '../js/challenge.js';
 import { partId } from '../js/next.js';
+import { growth, GROW } from '../js/widgets/growth.js';
 import { cards } from '../js/data/cards.js';
 import { solve } from '../js/data/lessons/doan-con-tong-k.js';
 import { execFileSync } from 'node:child_process';
@@ -35,6 +36,10 @@ const gen = {
   // Một nửa là hai dãy rất ngắn, vì sinh ngẫu nhiên hiếm khi gặp phản ví dụ nhỏ nhất.
   'co-so-am': () => { if (R(0, 1)) return { v: [arr(R(1, 2), -1, 1), arr(R(1, 2), -1, 1)] }; const m = R(0, 1) ? 2 : 100; return { v: Array.from({ length: R(1, 5) }, () => arr(R(1, 6), -m, m)) }; },
   'ignore-mot-lan': () => ({ v: Array.from({ length: R(1, 5) }, () => [['An', 'Lê Chi', 'Bình', 'inf', 'e Đỗ Hà'][R(0, 4)], R(0, 100)]) }),
+  'quen-hinh-vuong': () => ({ S: R(0, 1) ? R(1, 40) : R(1, 10000) }),
+  'so-nguyen-to': () => ({ n: R(0, 1) ? R(2, 130) : R(2, 2000) }),
+  // Một nửa là dãy giảm dần, vì sinh ngẫu nhiên hiếm khi gặp trường hợp xấu nhất.
+  'sap-xep-chen': () => { const a = arr(R(1, 10), -100, 100); return { a: R(0, 1) ? a.sort((x, y) => y - x) : a }; },
   'quen-cuoi-day': () => ({ a: arr(R(1, 10), 30, 40) }),
   'trung-binh': () => ({ a: arr(R(1, 10), R(0, 1) ? 0 : 5e8, R(0, 1) ? 1e9 : 6e8) }),
   // Một nửa nằm sát ngưỡng, để tìm được đúng n nhỏ nhất.
@@ -48,6 +53,9 @@ const brute = {
   'dem-tu': ({ s }) => (s.match(/[^ ]+/g) || []).length,
   'co-so-am': ({ v }) => v.map(a => (Math.min(...a) < 0 ? 'CO' : 'KHONG')).join(' '),
   'ignore-mot-lan': ({ v }) => v.find(x => x[1] === Math.max(...v.map(y => y[1])))[0],
+  'quen-hinh-vuong': ({ S }) => chuVi(S),
+  'so-nguyen-to': ({ n }) => { let u = 0; for (let i = 1; i <= n; i++) if (n % i === 0) u++; return u === 2 ? 'CO' : 'KHONG'; },
+  'sap-xep-chen': ({ a }) => { const b = [...a], r = []; while (b.length) r.push(...b.splice(b.indexOf(Math.min(...b)), 1)); return r.join(' '); },
   'quen-cuoi-day': ({ a }) => dotNong(a),
   'trung-binh': ({ a }) => Number(a.reduce((s, x) => s + BigInt(x), 0n) / BigInt(a.length)),
   'bat-tay': ({ n }) => { let r = 0; for (let i = 1; i < n; i++) r += i; return r; },
@@ -66,7 +74,15 @@ const mulmod = (a, b, m) => { let r = 0n; for (a %= m; b; b >>= 1n) { if (b & 1n
 const soSanh = (a, b, c, d) => { const x = a / b, y = c / d; if (x !== y) return x < y ? '<' : '>'; const p = a % b, q = c % d; if (!p || !q) return p ? '>' : q ? '<' : '='; return soSanh(d, q, b, p); }; // so phần nguyên, rồi nghịch đảo phần dư
 // Xét mọi đoạn, từ dài đến ngắn.
 const dotNong = a => { for (let d = a.length; d > 0; d--) for (let l = 0; l + d <= a.length; l++) { let ok = true; for (let i = l; ok && i < l + d; i++) ok = a[i] >= 35; if (ok) return d; } return 0; };
+// Đi ngược từ căn xuống: ước đầu tiên gặp được cho hình gần vuông nhất.
+const chuVi = S => { let a = Math.floor(Math.sqrt(S)); while (S % a) a--; return 2 * (a + S / a); };
 const slowLesson = {
+  'hang-rao': t => chuVi(t.S),
+  'nhieu-uoc': t => { const d = new Uint16Array(t.n + 1); let b = 1; for (let i = 1; i <= t.n; i++) for (let j = i; j <= t.n; j += i) d[j]++; for (let i = 1; i <= t.n; i++) if (d[i] > d[b]) b = i; return b; },
+  // Sàng mọi số nguyên tố tới căn của 10⁹ rồi chia thử.
+  'nhieu-nguyen-to': t => { const s = new Uint8Array(31624), p = []; for (let i = 2; i < s.length; i++) if (!s[i]) { p.push(i); for (let j = 2 * i; j < s.length; j += i) s[j] = 1; } return t.a.filter(x => x > 1 && p.every(q => q >= x || x % q)).length; },
+  'xep-hang': t => { const q = Array.from({ length: t.n }, (_, i) => i + 1); let d = 0; while (q.length - d > 1) { q.push(q[d + 1]); d += 2; } return q[d]; },
+  'ghe-da-ngoi': t => { const s = new Set(); for (let x = 0; !s.has(x); x = (t.a * x + t.c) % t.m) s.add(x); return s.size; },
   'nam-nhuan': t => { const d = new Date(0); d.setUTCFullYear(t.y, 1, 29); return d.getUTCMonth() === 1 ? 'YES' : 'NO'; },
   'tong-chu-so': t => { let r = 0n; for (let x = BigInt(t.x); x; x /= 10n) r += x % 10n; return r; },
   'day-doi-xung': t => (t.a.join() === [...t.a].reverse().join() ? 'YES' : 'NO'),
@@ -110,6 +126,7 @@ for (const l of [...levels, ...loaded.filter(x => x.review).map(x => x.review.le
 }
 for (let i = 0; i < 2000; i++) { const a = arr(R(1, 12), -3, 3), K = R(-4, 4); check(solve(a, K) === slow(a, K), 'solve'); }
 for (const { id, problem: { subtasks, makeTests } } of loaded) for (const [i, t] of makeTests().entries()) check(subtasks[t.sub].ok?.(t) ?? true, `${id}: test ${i + 1} không đúng ràng buộc của subtask`);
+for (const { id, problem: { recheck, makeTests } } of loaded) check(recheck === undefined || makeTests()[recheck], id + ': recheck trỏ tới test không có');
 for (const c of cards) check(lessons.some(l => l.id === c.lesson && l.kind !== 'practice'), 'thẻ ghi nhớ gắn với bài không có: ' + c.lesson);
 for (const { id, problem: { solution, makeTests, sample } } of loaded) {
   const best = build('loi-giai-' + id, solution); let n = 0;
@@ -128,4 +145,10 @@ for (let i = 0; i < 300; i++) {
   check(docThat(ks.join('') + '|' + s) === ra, 'read ' + JSON.stringify([ks, s, ra]));
 }
 for (const l of loaded) for (const w of [l.limits, l.approach]) if (w?.widget === reader) { let pos = 0; for (const s of w.params.steps) { const r = read(w.params.input, pos, s); pos = r.pos; check(s.choices.includes(r.value), `${l.id}: thiếu lựa chọn đúng ${JSON.stringify(r.value)}`); check(new Set(s.choices).size === s.choices.length, l.id + ': lựa chọn trùng'); } }
+// Đoán mức tăng: count() phải giống C++ thật, và luôn có đúng một lựa chọn đúng.
+for (const l of loaded) for (const w of [l.limits, l.approach]) if (w?.widget === growth) for (const [i, x] of w.params.items.entries()) {
+  const exe = build(`tang-${l.id}-${i}`, wrap(`long long n, buoc = 0; cin >> n;\n${x.code}\ncout << buoc;`));
+  for (const n of [x.n, 2 * x.n, 4 * x.n]) check(exe(n + '\n') === String(x.count(n)), `${l.id}: đoạn ${i + 1}, count(${n}) khác C++`);
+  for (const n of [x.n, 2 * x.n]) check(GROW.filter(g => g[1](x.count(n), x.count(2 * n))).length === 1, `${l.id}: đoạn ${i + 1} cần đúng một lựa chọn đúng`);
+}
 console.log(bad ? bad + ' lỗi' : 'Tất cả đều đúng'); process.exit(bad ? 1 : 0);

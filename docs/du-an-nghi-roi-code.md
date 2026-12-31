@@ -25,14 +25,14 @@ Trang web tĩnh giúp học sinh THPT Việt Nam làm quen và luyện lập tr�
 
 | Phần | Nội dung | Trạng thái |
 |---|---|---|
-| Trang chủ | 9 màn Bẻ Code (hiện 3 màn một lúc), giới thiệu 5 cửa, sổ dấu hiệu | Xong |
+| Trang chủ | 11 màn Bẻ Code (hiện 3 màn một lúc), giới thiệu 5 cửa, sổ dấu hiệu | Xong |
 | Bài mẫu | "Đoạn con có tổng K", đủ 5 cửa | Xong |
 | Chạy C++ | Clang trong trình duyệt, chấm theo subtask | Xong |
 | Chẩn đoán lỗi | Quá giờ, tràn số, lỗi chạy, lỗi cú pháp bằng tiếng Việt | Xong |
 | Hồ sơ tư duy, thử thách mỗi ngày | | Chưa làm |
 | Xuất/nhập tiến độ | Tải file JSON, nhập ở máy khác, hoàn tác | Xong |
 | Danh sách bài | Theo chặng, có trạng thái và bài nên làm tiếp | Xong |
-| Nội dung chặng 0 đến 7 | Xong cả ba chủ đề của chặng 0: C++ tối thiểu, vào/ra, tràn số. Đã có thử thách cuối chặng 0. Có sẵn 1 bài học ở chặng 2, 2 màn Bẻ Code ở chặng 4 | Đang làm |
+| Nội dung chặng 0 đến 7 | Xong cả ba chủ đề của chặng 0: C++ tối thiểu, vào/ra, tràn số. Đã có thử thách cuối chặng 0. Chặng 1 xong chủ đề độ phức tạp. Có sẵn 1 bài học ở chặng 2, 2 màn Bẻ Code ở chặng 4 | Đang làm |
 
 **5 cửa:** Hiểu đề, Đọc giới hạn, Chọn hướng, Viết code, Nhìn lại. Cửa sau mở khi qua cửa trước. Nút ở cửa 4 đang khóa cho phép vào thẳng phần viết code.
 
@@ -53,7 +53,7 @@ js/challenge.js          Khung thử thách cuối chặng: chạy thử, chỉ 
 js/compare.js            So output với đáp án, tìm dòng lệch đầu tiên
 js/card.js               Hiện thẻ ghi nhớ
 js/reference.js          Bảng đối chiếu Python và C++
-js/widgets/              Phần tương tác: pick-segments, race, prefix-scope, fill-in, int-ruler, cast-steps, pick-run, trace (chạy từng dòng, dùng được cho mọi bài duyệt một dãy), reader (xem từng lệnh đọc lấy ký tự nào)
+js/widgets/              Phần tương tác: pick-segments, race, prefix-scope, fill-in, int-ruler, cast-steps, pick-run, trace (chạy từng dòng, dùng được cho mọi bài duyệt một dãy), reader (xem từng lệnh đọc lấy ký tự nào), growth (đoán số bước tăng thế nào khi n gấp đôi)
 js/list.js               Danh sách bài
 js/next.js               Bài nên làm tiếp, chữ trạng thái; dùng chung cho 3 trang
 js/break.js              Trò Bẻ Code, dùng chung cho mọi màn
@@ -106,6 +106,9 @@ Mở thẳng `index.html` bằng cách bấm đúp sẽ không chạy, vì trìn
 - Không dùng `SharedArrayBuffer`, vì GitHub Pages không cho đặt header COOP/COEP.
 - So output: bỏ qua dấu cách cuối dòng và dòng trống ở đầu, cuối. Sai chỗ xuống dòng vẫn tính là sai, và có lời báo riêng.
 - Trên trang này `endl` và `"\n"` nhanh gần như nhau (đo 200.000 dòng: khoảng 350 và 340 ms), nên không ra bài bắt lỗi `endl`.
+- Máy chạy vòng lặp đơn giản nhanh hơn mốc "100 triệu bước mỗi giây" tới hơn 10 lần. Bài chấm theo tốc độ phải có cách chậm cần ít nhất 15 giây và lời giải mẫu dưới 0,3 giây, đo trong trình duyệt. Nên cho input ngắn: đọc 1 triệu số bằng `cin` đã mất khoảng 1 giây.
+- Trình biên dịch có thể rút vòng lặp chỉ đếm bước thành công thức, nên bài "mô phỏng vòng lặp đếm" không phân biệt được nhanh và chậm.
+- `int` tràn trong điều kiện lặp như `a * a <= S` có khi vẫn cho kết quả đúng. Đặt `recheck` (số thứ tự test) trong `problem` để dò lại tràn số sau khi được 100 điểm; trang chỉ cảnh báo, không trừ điểm.
 - Cảnh báo của trình biên dịch chỉ hiện khi có lời dịch trong `WARNINGS` (`js/runner.js`). So sánh nối tiếp kiểu `1 < x < 5` là lỗi biên dịch ở bản Clang này.
 - `cin` đọc số quá lớn vào `int` thì ra 2147483647 và bản dò không thấy. Khi test sai có số vượt `int`, trang nhắc kiểm tra biến đọc input.
 - Khi một test ra kết quả sai, trang biên dịch lại với chế độ dò tràn số. Nếu bản đó dừng giữa chừng, trang báo "Tràn số". Code cố ý để tràn `int` có dấu, ví dụ hash, có thể bị báo nhầm.
@@ -148,6 +151,7 @@ npx esbuild cm.js --bundle --minify --format=esm --outfile=$V/editor.js
 | `size(p)`, `unit`, `par` | Độ lớn phản ví dụ, đơn vị, mức nhỏ nhất có thể |
 | `hints` | Gợi ý, từ mơ hồ đến gần như lộ đáp án |
 | `why`, `fix`, `sign` | Vì sao sai, cách sửa, dấu hiệu ghi vào sổ |
+| `amount(s)` | Tùy chọn: cách viết độ lớn, thay cho số kèm `unit`, ví dụ `S = 4` |
 | `detail(p)`, `timeline(p)` | Tùy chọn: giải thích thêm, hình dòng thời gian |
 
 Input mặc định phải làm code sai chạy **đúng**, để học sinh thấy nó trông ổn.
@@ -238,7 +242,7 @@ Máy không có `bits/stdc++.h` (macOS) thì script tự tạo bản thay thế 
 Bảng này được kiểm tra tự động trong `tests/trinh-duyet/cham-bai.spec.mjs`, đạt trên Chromium, WebKit và Firefox của Playwright. **Chưa thử:** Safari thật, điện thoại thật, GitHub Pages thật.
 
 **Kiểm tra trình duyệt** (`tests/trinh-duyet/`):
-- `cham-bai`: bảng trên. `bai-hoc`: đi hết 5 cửa, `id` sai, link cũ. `tien-do`: chuyển v1 sang v2, dữ liệu hỏng, xóa tiến độ. `trang-chu`: bẻ mọi màn. `xuat-nhap`: xuất, nhập, file hỏng, hoàn tác, hai tab. `danh-sach`: chặng, trạng thái, bài tiếp theo (dùng danh sách giả nhiều bài). `tran-so`, `luyen-tap`: bài học, bài luyện và thẻ ghi nhớ của chủ đề tràn số, và bài luyện của mọi chủ đề. `cpp-toi-thieu`: bài "Đợt nóng dài nhất". `vao-ra`: bài "Thủ khoa của lớp" và cách báo sai với output nhiều dòng. `thu-thach`: thử thách cuối chặng. `canh-bao`: cảnh báo cho người mới. Cách viết sai của bài luyện chỉ chạy trên Chromium, vì điểm không phụ thuộc trình duyệt.
+- `cham-bai`: bảng trên. `bai-hoc`: đi hết 5 cửa, `id` sai, link cũ. `tien-do`: chuyển v1 sang v2, dữ liệu hỏng, xóa tiến độ. `trang-chu`: bẻ mọi màn. `xuat-nhap`: xuất, nhập, file hỏng, hoàn tác, hai tab. `danh-sach`: chặng, trạng thái, bài tiếp theo (dùng danh sách giả nhiều bài). `tran-so`, `luyen-tap`: bài học, bài luyện và thẻ ghi nhớ của chủ đề tràn số, và bài luyện của mọi chủ đề. `cpp-toi-thieu`: bài "Đợt nóng dài nhất". `vao-ra`: bài "Thủ khoa của lớp" và cách báo sai với output nhiều dòng. `do-phuc-tap`: bài "Hàng rào ngắn nhất". `thu-thach`: thử thách cuối chặng. `canh-bao`: cảnh báo cho người mới. Cách viết sai của bài luyện chỉ chạy trên Chromium, vì điểm không phụ thuộc trình duyệt.
 - Test nào cũng hỏng nếu trang có lỗi JavaScript, thiếu file, hoặc gọi ra ngoài.
 - Màn Bẻ Code mới cần thêm phản ví dụ nhỏ nhất vào `PHA` trong `trang-chu.spec.mjs`.
 - Chạy 3 luồng và không tự chạy lại. Máy đang bận có thể gây quá giờ giả.
@@ -279,7 +283,8 @@ Mỗi chủ đề gồm 1 bài học tương tác, 4 bài luyện, 2 màn Bẻ C
   - [x] Chặng 0: C++ tối thiểu (học sinh đã biết Python cơ bản)
   - [x] Chặng 0: vào/ra (chưa có đọc ghi file, để sang chặng 7)
   - [x] Chặng 0: tràn số
-  - [ ] Chặng 1: độ phức tạp; vét cạn
+  - [x] Chặng 1: độ phức tạp
+  - [ ] Chặng 1: vét cạn
   - [ ] Chặng 2: sắp xếp; tổng tiền tố (đã có 1 bài học); hai con trỏ
   - [x] Thử thách cuối chặng 0
   - [ ] Thử thách cuối chặng 1, 2

@@ -9,6 +9,8 @@ const PHA = {
   'co-so-am': { v: '-1 1\n-1' },
   'trung-binh': { a: '1000000000 1000000000 1000000000' },
   'bat-tay': { n: '46342' },
+  'so-nguyen-to': { n: '103' },
+  'sap-xep-chen': { a: '7 6 5 4 3 2 1' },
   'doi-tien': { c: '1 3 4', s: '6' },
   'chon-hoat-dong': { v: '1 6\n6 11\n5 7' },
 };

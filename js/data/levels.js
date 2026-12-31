@@ -35,6 +35,10 @@ function breakEarly({ v }) {
   return { got: got.join(' '), lost };
 }
 
+const TOI_DA = 100; // số bước tối đa ở màn so-nguyen-to
+function thuUoc(n) { let b = 0; for (let i = 2; i < n; i++) { if (++b > TOI_DA) return { b, ra: 'QUA GIO' }; if (n % i === 0) return { b, ra: 'KHONG' }; } return { b, ra: 'CO' }; }
+function xepChen(v) { const a = [...v]; let b = 0; for (let i = 1; i < a.length; i++) for (let j = i; j > 0 && a[j - 1] > a[j]; j--) { [a[j - 1], a[j]] = [a[j], a[j - 1]]; b++; } return { b, a }; }
+
 export const levels = [
   {
     id: 'so-lon-nhat', stage: 0, title: 'Số lớn nhất', tag: 'Khởi động',
@@ -210,6 +214,65 @@ cout << dem;`,
     why: 'Máy nhân trước, chia sau. n * (n - 1) lớn gấp đôi đáp án, nên nó tràn trong khi đáp án vẫn vừa int.',
     fix: 'Viết 1LL * n * (n - 1) / 2 để phép nhân làm bằng long long.',
     sign: 'Có nhân rồi mới chia: kiểm tra số ở giữa, đừng chỉ kiểm tra đáp án.'
+  },
+  {
+    id: 'so-nguyen-to', stage: 1, title: 'Số nào chậm nhất', tag: 'Độ phức tạp',
+    task: 'In CO nếu n là số nguyên tố, KHONG nếu không phải. Code tính đúng, nhưng bị dừng khi chạy quá 100 bước. Tìm n làm code quá giờ.',
+    rules: 'n là số nguyên từ 2 đến 2.000',
+    fields: [{ key: 'n', label: 'Số n', value: '1000', small: true }],
+    parse: f => { const s = f.n.trim(); return /^\d{1,4}$/.test(s) && +s >= 2 && +s <= 2000 ? { n: +s } : { error: 'n phải là một số nguyên từ 2 đến 2000.' }; },
+    wrong: ({ n }) => thuUoc(n).ra,
+    right: ({ n }) => { for (let i = 2; i * i <= n; i++) if (n % i === 0) return 'KHONG'; return 'CO'; },
+    stdin: ({ n }) => n + '\n', size: ({ n }) => n, amount: s => `n = ${s}`, par: 103,
+    detail: ({ n }) => { const { b, ra } = thuUoc(n); return [ra === 'QUA GIO' ? 'Code bị dừng sau 100 bước.' : `Code chạy ${b} bước rồi có đáp án.`]; },
+    cpp: `int n;
+cin >> n;
+int buoc = 0;
+bool nt = true;
+for (int i = 2; i < n; i++) {
+    buoc++;
+    if (buoc > 100) {
+        cout << "QUA GIO";
+        return 0;
+    }
+    if (n % i == 0) {
+        nt = false;
+        break;
+    }
+}
+cout << (nt ? "CO" : "KHONG");`,
+    hints: ['n = 1000 là số lớn, mà code chỉ chạy 1 bước. Vì sao?', 'Vòng lặp dừng ngay khi gặp ước đầu tiên. Số nào không có ước nào để dừng sớm?', 'Thử một số nguyên tố lớn hơn 100.'],
+    why: 'Code dừng ngay khi gặp ước đầu tiên, nên phần lớn các số chạy rất nhanh. Với số nguyên tố thì không có ước nào, và vòng lặp phải chạy tới tận n - 1.',
+    fix: 'Chỉ thử i tới khi i * i > n. Khi đó mọi n tới 2.000 đều cần không quá 43 bước.',
+    sign: 'Code có break: đừng đo tốc độ bằng input dễ. Hãy tìm input làm break không bao giờ xảy ra.'
+  },
+  {
+    id: 'sap-xep-chen', stage: 1, title: 'Dãy nào mệt nhất', tag: 'Độ phức tạp',
+    task: 'Sắp xếp dãy số tăng dần. Code tính đúng, nhưng bị coi là quá giờ khi đổi chỗ quá 20 lần. Tìm dãy làm code quá giờ.',
+    rules: '1 đến 10 số, mỗi số từ −100 đến 100',
+    fields: [{ key: 'a', label: 'Dãy số của bạn', value: '1 2 3 4 5 6 7 8 9 10' }],
+    parse: f => { const a = list(f.a, { max: 10, lo: -100, hi: 100 }); return typeof a === 'string' ? { error: a } : { a }; },
+    wrong: ({ a }) => { const r = xepChen(a); return r.b > 20 ? 'QUA GIO' : r.a.join(' '); },
+    right: ({ a }) => [...a].sort((x, y) => x - y).join(' '),
+    stdin: ({ a }) => `${a.length}\n${a.join(' ')}\n`,
+    size: ({ a }) => a.length, unit: 'số', par: 7,
+    detail: ({ a }) => [`Code đổi chỗ ${xepChen(a).b} lần.`],
+    cpp: `int n;
+cin >> n;
+vector<int> a(n);
+for (int i = 0; i < n; i++) cin >> a[i];
+int buoc = 0;
+for (int i = 1; i < n; i++)
+    for (int j = i; j > 0 && a[j - 1] > a[j]; j--) {
+        swap(a[j - 1], a[j]);
+        buoc++;
+    }
+if (buoc > 20) cout << "QUA GIO";
+else for (int x : a) cout << x << " ";`,
+    hints: ['Dãy 10 số đã xếp sẵn không cần đổi chỗ lần nào. Dãy nào thì ngược lại?', 'Mỗi số bị đẩy sang trái qua mọi số lớn hơn nó.', 'Thử một dãy giảm dần.'],
+    why: 'Với dãy giảm dần, số thứ hai đổi chỗ 1 lần, số thứ ba 2 lần, số thứ n là n - 1 lần. Tổng cộng n(n - 1)/2 lần: với 7 số đã là 21, với 200.000 số là 20 tỷ.',
+    fix: 'Dùng sort(a.begin(), a.end()). Hàm này cần khoảng n log n bước với mọi dãy.',
+    sign: 'Đo tốc độ của code sắp xếp: thử dãy tăng dần, giảm dần và dãy toàn số bằng nhau.'
   },
   {
     id: 'doi-tien', stage: 4, title: 'Đổi tiền', tag: 'Tham lam',
