@@ -7,7 +7,7 @@ const remark = (t, bad) => h('p', { class: 'remark' + (bad ? ' bad' : '') }, t);
 const SLOW = 'Đếm xem code làm bao nhiêu bước với n này, và có vòng lặp nào không dừng không.';
 const OVERFLOW = 'Có một phép tính vượt quá sức chứa của kiểu int. Xem lại các biến chứa tổng và đáp án.';
 
-/** quiet: dùng cho thử thách, chỉ báo test sai mà không nói nguyên nhân. */
+/** quiet: dùng cho thử thách, chỉ báo test sai mà không nói nguyên nhân. Giá trị là tên gọi code ban đầu, ví dụ 'Code sai'. */
 /** Ô viết code, chạy thử và chấm theo subtask. onFull(foot) được gọi khi đạt 100 điểm. Trả về foot, chỗ để đặt nút đi tiếp. */
 export function mountJudge(box, { problem, tips, code, save, onFull, extra, goTo, quiet }) {
   const { makeTests, subtasks, sample, starter, solution, size, describe, slowHint = SLOW, overflowHint = OVERFLOW, selfRead, revisit, recheck } = problem;
@@ -92,8 +92,8 @@ export function mountJudge(box, { problem, tips, code, save, onFull, extra, goTo
   }
   const hintBox = h('ol', { class: 'hints' }), bHint = h('button', { type: 'button', class: 'quiet', onclick: () => { hintBox.append(h('li', {}, tips[hint++])); if (hint >= tips.length) bHint.remove(); } }, 'Gợi ý');
   const sol = h('details', { class: 'sol' }, h('summary', {}, 'Xem lời giải mẫu'), h('p', {}, 'Đọc cho hiểu, đóng lại, rồi tự viết. Chép lại thì mai sẽ quên.'), h('div', { class: 'board' }, codeBlock(solution)));
-  const reset = h('button', { type: 'button', class: 'quiet', onclick: () => { if (confirm(quiet ? 'Thay code hiện tại bằng code sai ban đầu?' : 'Thay code hiện tại bằng khung ban đầu?')) ed.set(starter); } }, quiet ? 'Về code ban đầu' : 'Về khung ban đầu');
-  box.append(h('p', {}, (quiet ? 'Code sai đã có sẵn trong ô dưới đây. Sửa rồi nộp. ' : selfRead ? 'Lần này bạn tự viết cả phần đọc input. ' : 'Phần đọc input đã viết sẵn. ') + 'Lần bấm chạy đầu tiên sẽ tải trình biên dịch C++, khoảng 27 MB, nên dùng Wi-Fi. Các lần sau dùng lại bản đã lưu.'),
+  const reset = h('button', { type: 'button', class: 'quiet', onclick: () => { if (confirm(quiet ? `Thay code hiện tại bằng ${quiet.toLowerCase()} ban đầu?` : 'Thay code hiện tại bằng khung ban đầu?')) ed.set(starter); } }, quiet ? 'Về code ban đầu' : 'Về khung ban đầu');
+  box.append(h('p', {}, (quiet ? `${quiet} đã có sẵn trong ô dưới đây. Sửa rồi nộp. ` : selfRead ? 'Lần này bạn tự viết cả phần đọc input. ' : 'Phần đọc input đã viết sẵn. ') + 'Lần bấm chạy đầu tiên sẽ tải trình biên dịch C++, khoảng 27 MB, nên dùng Wi-Fi. Các lần sau dùng lại bản đã lưu.'),
     quiet ? '' : h('details', {}, h('summary', {}, 'Xem lại đề'), document.getElementById('de').cloneNode(true)), extra || '', host,
     h('div', { class: 'row' }, bJudge, bHint, reset), hintBox,
     h('div', { class: 'own' }, h('label', { for: 'own' }, 'Input để chạy thử'), mine, bRun), load, out, foot);

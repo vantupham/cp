@@ -1,7 +1,7 @@
 // Danh sách bài học. Chỉ id có ở đây mới mở được bằng bai-hoc.html?id=...
 // stage: chặng trong js/data/stages.js. Trong một chặng, bài đứng trước ở đây hiện trước.
 // kind: 'practice' là bài luyện, chỉ có câu đoán trước và phần viết code. Bỏ trống là bài học 5 cửa.
-// kind: 'challenge' là thử thách cuối chặng, count là số chương trình phải sửa. id có dạng thu-thach-<chặng>.
+// kind: 'challenge' là thử thách cuối chặng, count là số chương trình, verb là chữ trạng thái (mặc định "sửa"). id có dạng thu-thach-<chặng>.
 const cpp = id => () => import('./luyen-cpp.js').then(m => ({ lesson: m.practices[id] }));
 const vaoRa = id => () => import('./luyen-vao-ra.js').then(m => ({ lesson: m.practices[id] }));
 const doPhucTap = id => () => import('./luyen-do-phuc-tap.js').then(m => ({ lesson: m.practices[id] }));
@@ -34,6 +34,7 @@ export const lessons = [
   { id: 'chia-keo', title: 'Chia kẹo', stage: 1, kind: 'practice', summary: 'Thử mọi tập con: 20 gói chỉ có khoảng 1 triệu cách chia.', load: vetCan('chia-keo') },
   { id: 'tham-ban', title: 'Đường đi thăm bạn', stage: 1, kind: 'practice', summary: 'Thử mọi thứ tự, vì đi tới nhà gần nhất chưa chắc đã ngắn nhất.', load: vetCan('tham-ban') },
   { id: 'hai-den', title: 'Hai ngọn đèn', stage: 1, kind: 'practice', summary: 'Vét cạn phải biết nhảy bao xa và lúc nào thì dừng.', load: vetCan('hai-den') },
+  { id: 'thu-thach-1', title: 'Đoán code nào quá giờ', stage: 1, kind: 'challenge', count: 5, verb: 'xong', summary: 'Năm chương trình đều đúng, nhưng không phải chương trình nào cũng kịp giờ.', load: () => import('./thu-thach-1.js') },
   { id: 'doan-con-tong-k', title: 'Đoạn con có tổng K', stage: 2, summary: 'Đếm đoạn con có tổng bằng K, với 200.000 số có cả số âm.', load: () => import('./doan-con-tong-k.js') }
 ];
 export const lessonUrl = id => `bai-hoc.html?id=${encodeURIComponent(id)}`;

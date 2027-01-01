@@ -13,7 +13,7 @@ const challenge = id => lessons.find(l => l.id === id && l.kind === 'challenge')
 export const partId = (id, k) => `${id}-${k + 1}`;
 export function lessonStatus(id) {
   const p = getLesson(id), c = challenge(id);
-  if (c) return p.done ? 'Đã xong' : started(p) ? `Đã sửa ${Array.from({ length: c.count }, (_, k) => getLesson(partId(id, k))).filter(x => x.done).length}/${c.count}` : 'Chưa làm';
+  if (c) return p.done ? 'Đã xong' : started(p) ? `Đã ${c.verb || 'sửa'} ${Array.from({ length: c.count }, (_, k) => getLesson(partId(id, k))).filter(x => x.done).length}/${c.count}` : 'Chưa làm';
   if (isPractice(id)) return p.done ? 'Đã xong' : started(p) ? 'Đang làm' : 'Chưa làm';
   return p.done ? 'Đã xong' : started(p) ? `Đang ở cửa ${p.gate}` : 'Chưa học';
 }

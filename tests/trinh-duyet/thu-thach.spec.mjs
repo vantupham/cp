@@ -51,7 +51,7 @@ test('thử thách: tìm lỗi, sửa cả 5, rồi xong', async ({ page }) => {
       await page.goto(TRANG);
     } else if (k < 4) await sua.getByRole('button', { name: `Sang chương trình ${k + 2}` }).click();
   }
-  await expect(page.locator('#lesson')).toContainText('Sửa xong cả 5 chương trình!'); await expect(page.getByRole('link', { name: /^Bài tiếp theo/ })).toBeVisible();
+  await expect(page.locator('#lesson')).toContainText('Sửa xong cả 5 chương trình!'); await expect(page.locator('#lesson > div').last()).not.toContainText(/false|undefined|null/); await expect(page.getByRole('link', { name: /^Bài tiếp theo/ })).toBeVisible();
   expect((await doc(page, V2)).lessons[ID].done).toBe(true);
   await page.goto('danh-sach.html'); await expect(page.locator('.items li').filter({ hasText: lesson.title }).locator('.status')).toHaveText('Đã xong');
 });

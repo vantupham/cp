@@ -32,7 +32,7 @@ Trang web tĩnh giúp học sinh THPT Việt Nam làm quen và luyện lập tr�
 | Hồ sơ tư duy, thử thách mỗi ngày | | Chưa làm |
 | Xuất/nhập tiến độ | Tải file JSON, nhập ở máy khác, hoàn tác | Xong |
 | Danh sách bài | Theo chặng, có trạng thái và bài nên làm tiếp | Xong |
-| Nội dung chặng 0 đến 7 | Xong cả ba chủ đề của chặng 0: C++ tối thiểu, vào/ra, tràn số. Đã có thử thách cuối chặng 0. Chặng 1 xong độ phức tạp và vét cạn, còn thử thách cuối chặng. Có sẵn 1 bài học ở chặng 2, 2 màn Bẻ Code ở chặng 4 | Đang làm |
+| Nội dung chặng 0 đến 7 | Xong cả ba chủ đề của chặng 0: C++ tối thiểu, vào/ra, tràn số. Đã có thử thách cuối chặng 0. Chặng 1 xong độ phức tạp, vét cạn và thử thách cuối chặng. Có sẵn 1 bài học ở chặng 2, 2 màn Bẻ Code ở chặng 4 | Đang làm |
 
 **5 cửa:** Hiểu đề, Đọc giới hạn, Chọn hướng, Viết code, Nhìn lại. Cửa sau mở khi qua cửa trước. Nút ở cửa 4 đang khóa cho phép vào thẳng phần viết code.
 
@@ -49,7 +49,7 @@ css/style.css            Giao diện; css/fonts.css khai báo phông
 js/home.js               Trang chủ: tab các màn, sổ dấu hiệu
 js/lesson.js             Khung bài học: gate1() đến gate5(); khung bài luyện: step1(), step2()
 js/judge.js              Ô viết code, chạy thử, chấm điểm, chẩn đoán
-js/challenge.js          Khung thử thách cuối chặng: chạy thử, chỉ ra dòng lỗi, sửa
+js/challenge.js          Khung thử thách cuối chặng: chạy thử, chỉ ra dòng lỗi, sửa; hoặc đoán quá giờ, chạy thật, sửa nếu chậm
 js/compare.js            So output với đáp án, tìm dòng lệch đầu tiên
 js/card.js               Hiện thẻ ghi nhớ
 js/reference.js          Bảng đối chiếu Python và C++
@@ -185,6 +185,13 @@ Trong `index.js` có `kind: 'challenge'` và `count` (số chương trình); `id
 
 Trang chỉ báo test sai, không nói nguyên nhân (`quiet` trong `judge.js`). Tiến độ của từng chương trình lưu như một bài riêng, khóa `thu-thach-0-1` đến `thu-thach-0-5`: `gate` 2 khi đã chỉ đúng dòng lỗi, `done` khi được 100 điểm. Mục `thu-thach-0` có `done` khi xong cả 5.
 
+**Thử thách đoán quá giờ** (`thu-thach-1`): mọi chương trình đều cho kết quả đúng. Trong `index.js` thêm `verb: 'xong'`. Mỗi chương trình có thêm:
+- `guess`: `steps` là các mức số bước `[nhãn, đúng?, giải thích]`, `why` là kết luận sau khi chạy.
+- `problem.heavy`: số thứ tự test lớn dùng để chạy thật sau khi đoán.
+- Có `bugs` là chương trình chậm: `at` là dòng tốn thời gian nhất, code gốc phải được 40 điểm. Không có `bugs` là chương trình kịp giờ: `solution` trùng `starter`, đoán xong là `done`.
+
+Tiến độ của từng chương trình có thêm `first`: lần đoán đầu đúng cả số bước lẫn kết luận hay không. Đoán sai vẫn đi tiếp được.
+
 ### Thẻ ghi nhớ (`js/data/cards.js`)
 
 `{ lesson, title, items: [[câu hỏi, đáp án], ...] }`. Hiện ở cuối bài `lesson` và trong sổ dấu hiệu sau khi học xong.
@@ -201,7 +208,7 @@ Link `index.html?man=<id>` mở thẳng một màn Bẻ Code.
 
 ```
 { broken: { [idMan]: { size, sign, title } },
-  lessons: { [idBai]: { gate: 1..5, code, note, done } } }
+  lessons: { [idBai]: { gate: 1..5, code, note, done, first? } } }
 ```
 
 Chưa có `v2` thì `store.js` đọc `v1` và chuyển vào bài `doan-con-tong-k`. Khóa `v1` được giữ làm bản dự phòng, nút xóa tiến độ xóa mọi khóa.
@@ -242,7 +249,7 @@ Máy không có `bits/stdc++.h` (macOS) thì script tự tạo bản thay thế 
 Bảng này được kiểm tra tự động trong `tests/trinh-duyet/cham-bai.spec.mjs`, đạt trên Chromium, WebKit và Firefox của Playwright. **Chưa thử:** Safari thật, điện thoại thật, GitHub Pages thật.
 
 **Kiểm tra trình duyệt** (`tests/trinh-duyet/`):
-- `cham-bai`: bảng trên. `bai-hoc`: đi hết 5 cửa, `id` sai, link cũ. `tien-do`: chuyển v1 sang v2, dữ liệu hỏng, xóa tiến độ. `trang-chu`: bẻ mọi màn. `xuat-nhap`: xuất, nhập, file hỏng, hoàn tác, hai tab. `danh-sach`: chặng, trạng thái, bài tiếp theo (dùng danh sách giả nhiều bài). `tran-so`, `luyen-tap`: bài học, bài luyện và thẻ ghi nhớ của chủ đề tràn số, và bài luyện của mọi chủ đề. `cpp-toi-thieu`: bài "Đợt nóng dài nhất". `vao-ra`: bài "Thủ khoa của lớp" và cách báo sai với output nhiều dòng. `do-phuc-tap`: bài "Hàng rào ngắn nhất". `vet-can`: bài "Trăm trâu trăm cỏ". `thu-thach`: thử thách cuối chặng. `canh-bao`: cảnh báo cho người mới. Cách viết sai của bài luyện chỉ chạy trên Chromium, vì điểm không phụ thuộc trình duyệt.
+- `cham-bai`: bảng trên. `bai-hoc`: đi hết 5 cửa, `id` sai, link cũ. `tien-do`: chuyển v1 sang v2, dữ liệu hỏng, xóa tiến độ. `trang-chu`: bẻ mọi màn. `xuat-nhap`: xuất, nhập, file hỏng, hoàn tác, hai tab. `danh-sach`: chặng, trạng thái, bài tiếp theo (dùng danh sách giả nhiều bài). `tran-so`, `luyen-tap`: bài học, bài luyện và thẻ ghi nhớ của chủ đề tràn số, và bài luyện của mọi chủ đề. `cpp-toi-thieu`: bài "Đợt nóng dài nhất". `vao-ra`: bài "Thủ khoa của lớp" và cách báo sai với output nhiều dòng. `do-phuc-tap`: bài "Hàng rào ngắn nhất". `vet-can`: bài "Trăm trâu trăm cỏ". `thu-thach`, `thu-thach-1`: thử thách cuối chặng 0 và 1. `canh-bao`: cảnh báo cho người mới. Cách viết sai của bài luyện chỉ chạy trên Chromium, vì điểm không phụ thuộc trình duyệt.
 - Test nào cũng hỏng nếu trang có lỗi JavaScript, thiếu file, hoặc gọi ra ngoài.
 - Màn Bẻ Code mới cần thêm phản ví dụ nhỏ nhất vào `PHA` trong `trang-chu.spec.mjs`.
 - Chạy 3 luồng và không tự chạy lại. Máy đang bận có thể gây quá giờ giả.
@@ -287,7 +294,8 @@ Mỗi chủ đề gồm 1 bài học tương tác, 4 bài luyện, 2 màn Bẻ C
   - [x] Chặng 1: vét cạn (bằng vòng lặp, bit và `next_permutation`; đệ quy quay lui để ở chặng 4)
   - [ ] Chặng 2: sắp xếp; tổng tiền tố (đã có 1 bài học); hai con trỏ
   - [x] Thử thách cuối chặng 0
-  - [ ] Thử thách cuối chặng 1, 2
+  - [x] Thử thách cuối chặng 1
+  - [ ] Thử thách cuối chặng 2
   - [x] Trang chủ chỉ hiện 3 màn, ưu tiên màn chưa bẻ
 - [ ] **B2. Hồ sơ tư duy:** 6 kỹ năng là đọc đề, ước lượng, chọn thuật toán, cài đặt, trường hợp biên, gỡ lỗi. Gắn mỗi câu hỏi với một kỹ năng, tính theo số lần đúng ngay lần đầu, gợi ý bài theo kỹ năng yếu nhất. Chưa đủ dữ liệu thì nói rõ, không vẽ điểm giả.
 - [ ] **B3. Thử thách mỗi ngày:** một câu 5 phút, chọn theo ngày nên cả lớp gặp cùng một câu. Nghỉ một ngày không mất hết chuỗi.
@@ -316,6 +324,7 @@ Mỗi chủ đề gồm 1 bài học tương tác, 4 bài luyện, 2 màn Bẻ C
 | Playwright chỉ là công cụ kiểm tra, chạy trên máy, chưa dùng GitHub Actions | Trang vẫn không cần build. Xem lại khi có nhiều người cùng sửa |
 | Nhập file thì thay toàn bộ, có hoàn tác, không gộp | Gộp sẽ phải tự bỏ một bản code khi hai máy khác nhau |
 | Thử thách không nói nguyên nhân lỗi, phải chỉ đúng dòng lỗi mới được sửa, xong khi đủ 5/5 | Giống lúc đi thi, tránh sửa mò. Đã có gợi ý 3 mức và chặng sau không bị khóa |
+| Thử thách chặng 1 có 2 chương trình kịp giờ, đoán sai vẫn đi tiếp, chương trình chậm phải sửa | Nếu chương trình nào cũng chậm thì không cần nghĩ. Đoán để học, sửa để luyện |
 | Đăng bằng nhánh `main`, thư mục gốc | Ít bước nhất, không cần GitHub Actions |
 
 **Lưu ý:** với cách đăng này, file trong `docs/` cũng truy cập được công khai. Không ghi thông tin riêng của học sinh vào đây.

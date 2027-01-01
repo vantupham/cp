@@ -1,5 +1,6 @@
 // Tiến độ chỉ nằm trong trình duyệt của người học, không gửi đi đâu.
-// v2: { broken: { [idMan]: {size, sign, title} }, lessons: { [idBai]: {gate, code, note, done} }, rev? }
+// v2: { broken: { [idMan]: {size, sign, title} }, lessons: { [idBai]: {gate, code, note, done, first?} }, rev? }
+// first chỉ có ở thử thách đoán quá giờ: lần đoán đầu đúng hay sai.
 // rev chỉ có sau khi nhập file, đổi mỗi lần toàn bộ tiến độ bị thay, để các tab khác nhận ra.
 const KEY = 'nghi-roi-code-v2', OLD = 'nghi-roi-code-v1', BEFORE = 'nghi-roi-code-truoc-khi-nhap';
 const OLD_LESSON = 'doan-con-tong-k'; // v1 chỉ có một bài
@@ -8,7 +9,8 @@ const entries = (x, fn) => Object.fromEntries(Object.entries(isObj(x) ? x : {}).
 
 function cleanLesson(x) {
   return { gate: Number.isInteger(x.gate) ? Math.min(5, Math.max(1, x.gate)) : 1, code: typeof x.code === 'string' ? x.code : null,
-    note: typeof x.note === 'string' ? x.note : '', done: x.done === true };
+    note: typeof x.note === 'string' ? x.note : '', done: x.done === true,
+    ...(typeof x.first === 'boolean' ? { first: x.first } : {}) };
 }
 const cleanBroken = x => ({ size: Number.isFinite(x.size) ? x.size : Infinity, sign: String(x.sign ?? ''), title: String(x.title ?? '') });
 export const clean = x => ({ broken: entries(x.broken, cleanBroken), lessons: entries(x.lessons, cleanLesson), ...(Number.isFinite(x.rev) ? { rev: x.rev } : {}) });

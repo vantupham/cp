@@ -122,6 +122,12 @@ const slowLesson = {
   'thu-thach-0-4': t => t.v.map(s => Math.max(...s.split(/[HB]/).map(x => x.length))).join('\n'),
   // Chia tay từng chữ số, tới chữ số thứ ba rồi mới làm tròn.
   'thu-thach-0-5': t => { let s = 0n, m = 0n; for (const [a, b] of t.v) { s += BigInt(a); m += BigInt(b) * BigInt(a); } const chu = [m / s]; let r = m % s; for (let i = 0; i < 2; i++) { r *= 10n; chu.push(r / s); r %= s; } let x = chu[0] * 100n + chu[1] * 10n + chu[2]; if (r * 2n > s) x++; return `${x / 100n}.${String(x % 100n).padStart(2, '0')}`; },
+  'thu-thach-1-1': t => { let r = 1; for (let i = t.a.length - 1; i > 0; i--) if (t.a[i] !== t.a[i - 1]) r++; return r; },
+  'thu-thach-1-2': t => { const a = [...t.a].sort((x, y) => x - y); return a.filter((x, i) => x !== a[i - 1] && x !== a[i + 1]).length; },
+  'thu-thach-1-3': t => { let r = 0; for (let x = 0; x <= t.s; x += t.a) for (let y = x; y <= t.s; y += t.b) if ((t.s - y) % t.c === 0) r++; return r; },
+  'thu-thach-1-4': t => { let r = 0; for (let x of t.v) while (x) { x >>= 1n; r++; } return r; },
+  // Chỉ thử 2, 3 và các số dạng 6k ± 1.
+  'thu-thach-1-5': t => { const n = t.n; if (n < 4) return n > 1 ? 'CO' : 'KHONG'; if (n % 2 === 0 || n % 3 === 0) return 'KHONG'; for (let i = 5; i <= Math.sqrt(n); i += 6) if (n % i === 0 || n % (i + 2) === 0) return 'KHONG'; return 'CO'; },
   'dot-nong': t => dotNong(t.a),
   'thu-khoa': t => { const s = t.v.map(x => x.d.reduce((a, b) => a + b)); return t.v[s.indexOf(Math.max(...s))].ten; },
   'doi-mili-giay': t => { let r = 0; for (let i = 0; i < t.d; i++) r += 86400000; return r; },
@@ -134,11 +140,17 @@ for (const e of lessons) { const { lesson } = await e.load(); check(lesson.id ==
   check((e.count || 1) === ds.length, e.id + ': count trong index.js không khớp');
   for (const l of ds) { check(slowLesson[l.id], l.id + ': thiếu vét cạn trong slowLesson'); loaded.push(l); } }
 // Thử thách: mỗi dòng chọn được phải là lỗi hoặc có lời giải thích, và không vừa là cả hai.
-for (const { id, bugs, innocent, problem } of loaded.filter(l => l.bugs)) {
+for (const { id, bugs, innocent, problem, guess } of loaded.filter(l => l.bugs)) {
   const ds = [...new Set(problem.starter.split('\n').filter(pickable).map(x => x.trim()))], loi = bugs.flatMap(b => b.at);
   for (const x of ds) check(loi.includes(x) !== x in innocent, `${id}: dòng "${x}" cần đúng một lời giải thích`);
   for (const x of [...loi, ...Object.keys(innocent)]) check(ds.includes(x), `${id}: không có dòng "${x}" trong code`);
-  check(changedLines(problem.starter, problem.solution) === bugs.length, id + ': cách sửa mẫu phải đổi đúng một dòng cho mỗi lỗi');
+  if (!guess) check(changedLines(problem.starter, problem.solution) === bugs.length, id + ': cách sửa mẫu phải đổi đúng một dòng cho mỗi lỗi');
+}
+// Chương trình đoán quá giờ: code ban đầu phải cho kết quả đúng, chương trình kịp giờ thì đúng cả test lớn.
+for (const { id, bugs, problem: p, guess } of loaded.filter(l => l.guess)) {
+  check(guess.steps.filter(x => x[1]).length === 1, id + ': cần đúng một mức số bước đúng'); const ts = p.makeTests(), exe = build('goc-' + id, p.starter);
+  check(ts[p.heavy]?.sub === p.subtasks.length - 1, id + ': heavy phải là test của subtask lớn nhất'); check(exe(p.sample.stdin) === p.sample.want, id + ': code ban đầu sai ví dụ');
+  for (const [i, t] of ts.entries()) if (!bugs || t.sub === 0) check(exe(t.stdin) === t.want, `${id}: code ban đầu, test ${i + 1}`);
 }
 for (const l of [...levels, ...loaded.filter(x => x.review).map(x => x.review.level)]) {
   const exe = build(l.id, wrap(l.cpp)); let broke = 0, min = Infinity;
