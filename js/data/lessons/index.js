@@ -6,6 +6,7 @@ const cpp = id => () => import('./luyen-cpp.js').then(m => ({ lesson: m.practice
 const vaoRa = id => () => import('./luyen-vao-ra.js').then(m => ({ lesson: m.practices[id] }));
 const doPhucTap = id => () => import('./luyen-do-phuc-tap.js').then(m => ({ lesson: m.practices[id] }));
 const vetCan = id => () => import('./luyen-vet-can.js').then(m => ({ lesson: m.practices[id] }));
+const sapXep = id => () => import('./luyen-sap-xep.js').then(m => ({ lesson: m.practices[id] }));
 const tranSo = id => () => import('./luyen-tran-so.js').then(m => ({ lesson: m.practices[id] }));
 export const lessons = [
   { id: 'dot-nong', title: 'Đợt nóng dài nhất', stage: 0, summary: 'Biến, if, vòng lặp và vector trong C++, qua một bài đếm ngày nóng liên tiếp.', load: () => import('./dot-nong.js') },
@@ -35,6 +36,11 @@ export const lessons = [
   { id: 'tham-ban', title: 'Đường đi thăm bạn', stage: 1, kind: 'practice', summary: 'Thử mọi thứ tự, vì đi tới nhà gần nhất chưa chắc đã ngắn nhất.', load: vetCan('tham-ban') },
   { id: 'hai-den', title: 'Hai ngọn đèn', stage: 1, kind: 'practice', summary: 'Vét cạn phải biết nhảy bao xa và lúc nào thì dừng.', load: vetCan('hai-den') },
   { id: 'thu-thach-1', title: 'Đoán code nào quá giờ', stage: 1, kind: 'challenge', count: 5, verb: 'xong', summary: 'Năm chương trình đều đúng, nhưng không phải chương trình nào cũng kịp giờ.', load: () => import('./thu-thach-1.js') },
+  { id: 'chieu-cao', title: 'Hai bạn cao gần bằng nhau nhất', stage: 2, summary: 'Xếp dãy trước, rồi chỉ cần so hai bạn đứng cạnh nhau.', load: () => import('./chieu-cao.js') },
+  { id: 'bang-xep-hang', title: 'Bảng xếp hạng', stage: 2, kind: 'practice', summary: 'Viết hàm so sánh: điểm cao đứng trước, bằng điểm thì so tên.', load: sapXep('bang-xep-hang') },
+  { id: 'chon-doi', title: 'Chọn đội đều nhau', stage: 2, kind: 'practice', summary: 'Xếp xong thì đội đều nhất là một đoạn liền nhau.', load: sapXep('chon-doi') },
+  { id: 'diem-hen', title: 'Điểm hẹn', stage: 2, kind: 'practice', summary: 'Chọn chỗ gặp để tổng quãng đường ngắn nhất. Trung bình cộng không phải đáp án.', load: sapXep('diem-hen') },
+  { id: 'phong-hoc', title: 'Phòng học sáng đèn', stage: 2, kind: 'practice', summary: 'Gộp các khoảng thời gian chồng lên nhau.', load: sapXep('phong-hoc') },
   { id: 'doan-con-tong-k', title: 'Đoạn con có tổng K', stage: 2, summary: 'Đếm đoạn con có tổng bằng K, với 200.000 số có cả số âm.', load: () => import('./doan-con-tong-k.js') }
 ];
 export const lessonUrl = id => `bai-hoc.html?id=${encodeURIComponent(id)}`;

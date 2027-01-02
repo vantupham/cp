@@ -5,7 +5,8 @@ import { practices as cpp } from '../../js/data/lessons/luyen-cpp.js';
 import { practices as vaoRa } from '../../js/data/lessons/luyen-vao-ra.js';
 import { practices as phucTap } from '../../js/data/lessons/luyen-do-phuc-tap.js';
 import { practices as vetCan } from '../../js/data/lessons/luyen-vet-can.js';
-const practices = { ...cpp, ...vaoRa, ...tranSo, ...phucTap, ...vetCan };
+import { practices as sapXep } from '../../js/data/lessons/luyen-sap-xep.js';
+const practices = { ...cpp, ...vaoRa, ...tranSo, ...phucTap, ...vetCan, ...sapXep };
 const viet = (id, code) => { const s = practices[id].problem.starter, r = s.replace(/ {4,8}\/\/ (Viết phần của bạn ở đây|Nếu x là số nguyên tố thì tăng dem)\n/, () => `    ${code}\n`); if (r === s) throw new Error('Không thấy chỗ viết code'); return r; };
 const kq = page => page.locator('#cua-2 .result');
 async function cham(page, id, code, diem) {
@@ -32,7 +33,20 @@ const nt = dk => `bool ok = x > 1; for (int i = 2; ${dk}; i++) if (x % i == 0) {
 const uoc = (dk, cong, hon = '>') => `int b = 0, r = 0; for (int x = 1; x <= n; x++) { int d = 0; for (int i = 1; ${dk}; i++) if (x % i == 0) d += ${cong}; if (d ${hon} b) { b = d; r = x; } } cout << r;`;
 const que = (dk, j = 'i + 1', k = 'j + 1', bo = 'false') => `int dem = 0; for (int i = 0; i < n; i++) for (int j = ${j}; j < n; j++) for (int k = ${k}; k < n; k++) { if (${bo}) continue; if (${dk}) dem++; } cout << dem;`, BA = 'a[i] + a[j] > a[k] && a[j] + a[k] > a[i] && a[k] + a[i] > a[j]';
 const duong = dau => `int dai = ${dau}; for (int i = 1; i < n; i++) dai += abs(x[p[i]] - x[p[i - 1]]) + abs(y[p[i]] - y[p[i - 1]]); best = min(best, dai);`;
+const gop = moi => `sort(v.begin(), v.end()); int tong = 0, s = v[0].first, e = v[0].second; for (auto p : v) { if (p.first > e) { tong += e - s; s = p.first; e = p.second; } else ${moi}; } tong += e - s; cout << tong;`;
 for (const [id, ten, code, diem, bao] of [
+  ['bang-xep-hang', 'chỉ so điểm', 'return a.diem > b.diem;', 40, 'Các bạn Lan 8, Minh 9, Chi 8, Nam 5: ở dòng 2 của output, cần Chi, code in ra Lan.'],
+  ['bang-xep-hang', 'so tên trước', 'if (a.ten != b.ten) return a.ten < b.ten; return a.diem > b.diem;', 0, 'cần Minh, code in ra Chi.'],
+  ['bang-xep-hang', 'điểm tăng dần', 'if (a.diem != b.diem) return a.diem < b.diem; return a.ten < b.ten;', 0, 'cần Minh, code in ra Lan.'],
+  ['chon-doi', 'chọn k bạn thấp nhất', 'sort(a.begin(), a.end()); cout << a[k - 1] - a[0];', 0, 'k = 3, chiều cao 170, 150, 161, 160, 162: cần 2, code in ra 11.'],
+  ['chon-doi', 'duyệt cả đoạn để tìm cao nhất, thấp nhất', 'sort(a.begin(), a.end()); int best = INT_MAX; for (int i = 0; i + k <= n; i++) { int lo = a[i], hi = a[i]; for (int j = i; j < i + k; j++) { if (a[j] < lo) lo = a[j]; if (a[j] > hi) hi = a[j]; } best = min(best, hi - lo); } cout << best;', 40, 'Với n = 200.000, code chạy quá 3 giây.'],
+  ['diem-hen', 'trung bình cộng', 'long long t = 0; for (int x : a) t += x; t /= n; long long r = 0; for (int x : a) r += abs(x - t); cout << r;', 0, 'Các nhà 11, 0, 1: cần 11, code in ra 14.'],
+  ['diem-hen', 'tổng kiểu int', 'sort(a.begin(), a.end()); int r = 0; for (int x : a) r += abs(x - a[n / 2]); cout << r;', 40, 'Tràn số.'],
+  ['diem-hen', 'thử từng nhà', 'long long best = LLONG_MAX; for (int p : a) { long long r = 0; for (int x : a) r += abs((long long)x - p); best = min(best, r); } cout << best;', 40, 'Với n = 200.000, code chạy quá 3 giây.'],
+  ['phong-hoc', 'quên khoảng nằm gọn bên trong', gop('e = p.second'), 30, 'Các khoảng (8, 12), (1, 10), (2, 5): cần 11, code in ra 8.'],
+  ['phong-hoc', 'gộp từng đoạn rồi cộng', gop('e = max(e, p.second)'), 100],
+  ['phong-hoc', 'cộng hết các khoảng', 'long long r = 0; for (auto p : v) r += p.second - p.first; cout << r;', 0, 'cần 11, code in ra 16.'],
+  ['phong-hoc', 'đánh dấu từng thời điểm', 'int m = 0; for (auto p : v) m = max(m, p.second); vector<bool> sang(m + 1); for (auto p : v) for (int i = p.first; i < p.second; i++) sang[i] = true; long long r = 0; for (int i = 0; i <= m; i++) r += sang[i]; cout << r;', 30, 'Với n = 100.000, code chạy quá 3 giây.'],
   ['tam-giac', 'một bất đẳng thức', que('a[i] + a[j] > a[k]'), 40, 'Các que 5, 3, 2, 4: cần 3, code in ra 4.'],
   ['tam-giac', 'xếp tăng dần rồi xét một bất đẳng thức', 'sort(a.begin(), a.end()); ' + que('a[i] + a[j] > a[k]'), 100],
   ['tam-giac', 'đếm mỗi bộ 6 lần', que(BA, '0', '0', 'i == j || j == k || i == k'), 0, 'Các que 2, 3, 4, 5: cần 3, code in ra 18.'],

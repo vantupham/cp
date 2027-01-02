@@ -332,6 +332,50 @@ cout << abs(p - q);`,
     sign: 'Cách làm "mỗi bước chọn cái có vẻ tốt nhất" chưa được chứng minh: so với vét cạn trên dữ liệu nhỏ.'
   },
   {
+    id: 'xep-nhu-chu', stage: 2, title: 'Xếp số như xếp chữ', tag: 'Sắp xếp',
+    task: 'In các số theo thứ tự tăng dần. Code của một bạn đọc các số vào kiểu string rồi gọi sort.',
+    rules: '1 đến 8 số, mỗi số từ 0 đến 1.000',
+    fields: [{ key: 'a', label: 'Dãy số của bạn', value: '35 12 20' }],
+    parse: f => { const a = list(f.a, { max: 8, lo: 0, hi: 1000 }); return typeof a === 'string' ? { error: a } : { a }; },
+    wrong: ({ a }) => a.map(String).sort().join(' '), right: ({ a }) => [...a].sort((x, y) => x - y).join(' '),
+    stdin: ({ a }) => `${a.length}\n${a.join(' ')}\n`,
+    size: ({ a }) => a.length, unit: 'số', par: 2,
+    cpp: `int n;
+cin >> n;
+vector<string> a(n);
+for (int i = 0; i < n; i++) cin >> a[i];
+sort(a.begin(), a.end());
+for (string x : a) cout << x << " ";`,
+    hints: ['Máy so hai chuỗi như thế nào? Hãy nghĩ tới thứ tự các từ trong từ điển.', 'Trong từ điển, "an" đứng trước "b" dù dài hơn. Với chuỗi số thì sao?', 'Thử hai số có số chữ số khác nhau.'],
+    why: 'Hai chuỗi được so từng ký tự từ trái sang. "10" đứng trước "9" vì ký tự 1 nhỏ hơn ký tự 9, không cần biết số nào lớn hơn.',
+    fix: 'Đọc vào vector<int>. Khi đó sort so theo giá trị.',
+    sign: 'Số được lưu ở kiểu chuỗi: thử hai số có độ dài khác nhau.'
+  },
+  {
+    id: 'ai-dung-dau', stage: 2, title: 'Ai đứng đầu', tag: 'Sắp xếp',
+    task: 'Cho điểm của các bạn số 1, 2, 3, … In số thứ tự các bạn theo điểm từ cao xuống thấp. Hai bạn bằng điểm thì bạn có số thứ tự nhỏ hơn đứng trước. Trong code, pair là một cặp hai giá trị: first là điểm, second là số thứ tự. Khi so hai pair, máy so first trước, bằng nhau mới so second.',
+    rules: '1 đến 8 bạn, điểm từ 0 đến 100',
+    fields: [{ key: 'a', label: 'Điểm của bạn 1, 2, 3, …', value: '70 95 80' }],
+    parse: f => { const a = list(f.a, { max: 8, lo: 0, hi: 100 }); return typeof a === 'string' ? { error: a } : { a }; },
+    wrong: ({ a }) => a.map((x, i) => i).sort((i, j) => a[j] - a[i] || j - i).map(i => i + 1).join(' '),
+    right: ({ a }) => a.map((x, i) => i).sort((i, j) => a[j] - a[i] || i - j).map(i => i + 1).join(' '),
+    stdin: ({ a }) => `${a.length}\n${a.join(' ')}\n`,
+    size: ({ a }) => a.length, unit: 'bạn', par: 2,
+    cpp: `int n;
+cin >> n;
+vector<pair<int,int>> v(n);   // (điểm, số thứ tự)
+for (int i = 0; i < n; i++) {
+    cin >> v[i].first;
+    v[i].second = i + 1;
+}
+sort(v.rbegin(), v.rend());   // xếp giảm dần
+for (auto p : v) cout << p.second << " ";`,
+    hints: ['sort so hai pair thế nào khi phần đầu bằng nhau?', 'Khi bằng điểm, nó so tiếp số thứ tự. Nhưng đang xếp theo chiều nào?', 'Cho hai bạn bằng điểm nhau.'],
+    why: 'Xếp giảm dần áp dụng cho cả pair: điểm giảm dần, và khi bằng điểm thì số thứ tự cũng giảm dần. Đề lại cần số thứ tự tăng dần.',
+    fix: 'Lưu (-điểm, số thứ tự) rồi xếp tăng dần, hoặc tự viết hàm so sánh.',
+    sign: 'Xếp theo nhiều tiêu chí: luôn thử hai phần tử bằng nhau ở tiêu chí đầu.'
+  },
+  {
     id: 'doi-tien', stage: 4, title: 'Đổi tiền', tag: 'Tham lam',
     task: 'Có các loại xu, mỗi loại dùng bao nhiêu cũng được. Trả đúng số tiền S bằng ít xu nhất. In ra số xu.',
     rules: 'Tối đa 6 loại xu từ 1 đến 50, luôn có xu 1. S từ 1 đến 200',

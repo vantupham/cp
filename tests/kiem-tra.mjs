@@ -44,6 +44,9 @@ const gen = {
   'quen-chia-het': () => ({ n: R(0, 1) ? R(1, 6) : R(1, 100), m: R(0, 1) ? R(1, 20) : R(1, 500) }),
   'dem-bo-ba': () => { const m = R(0, 1) ? 3 : 20; return { a: arr(R(3, 10), -m, m), S: R(-m, m) }; },
   'chia-hai-phan': () => ({ v: arr(R(1, 8), 1, R(0, 1) ? 4 : 50) }),
+  'quen-sap-xep': () => ({ a: arr(R(2, 10), 1, R(0, 1) ? 12 : 200) }),
+  'xep-nhu-chu': () => ({ a: arr(R(1, 8), 0, [20, 200, 1000][R(0, 2)]) }),
+  'ai-dung-dau': () => ({ a: arr(R(1, 8), 0, R(0, 1) ? 5 : 100) }),
   'quen-cuoi-day': () => ({ a: arr(R(1, 10), 30, 40) }),
   'trung-binh': () => ({ a: arr(R(1, 10), R(0, 1) ? 0 : 5e8, R(0, 1) ? 1e9 : 6e8) }),
   // Một nửa nằm sát ngưỡng, để tìm được đúng n nhỏ nhất.
@@ -65,6 +68,11 @@ const brute = {
   'dem-bo-ba': ({ a, S }) => { let r = 0; for (let m = 0; m < 1 << a.length; m++) { const b = a.filter((_, i) => m >> i & 1); if (b.length === 3 && b[0] + b[1] + b[2] === S) r++; } return r; },
   // Tập các tổng có thể tạo được, thêm dần từng gói.
   'chia-hai-phan': ({ v }) => { let s = new Set([0]); const t = v.reduce((a, b) => a + b); for (const x of v) s = new Set([...s, ...[...s].map(y => y + x)]); return Math.min(...[...s].map(y => Math.abs(t - 2 * y))); },
+  'quen-sap-xep': ({ a }) => ganNhat(a),
+  // Lấy dần số nhỏ nhất.
+  'xep-nhu-chu': ({ a }) => brute['sap-xep-chen']({ a }),
+  // Duyệt từ điểm 100 xuống 0, mỗi mức điểm gọi các bạn theo số thứ tự.
+  'ai-dung-dau': ({ a }) => { const r = []; for (let d = 100; d >= 0; d--) a.forEach((x, i) => { if (x === d) r.push(i + 1); }); return r.join(' '); },
   'quen-cuoi-day': ({ a }) => dotNong(a),
   'trung-binh': ({ a }) => Number(a.reduce((s, x) => s + BigInt(x), 0n) / BigInt(a.length)),
   'bat-tay': ({ n }) => { let r = 0; for (let i = 1; i < n; i++) r += i; return r; },
@@ -93,7 +101,24 @@ const trau = ({ n, m }) => {
   for (let k = 0; k < 4; k++) if ((d / 2 - 7 * k) % 4 === 0) c = k;
   return c < 0 ? 0 : Math.max(0, Math.floor((hi - c) / 4) - Math.ceil((lo - c) / 4) + 1);
 };
+// Nhỏ thì so mọi cặp. Lớn thì đánh dấu từng chiều cao rồi quét một lượt.
+const ganNhat = a => {
+  let r = Infinity;
+  if (a.length <= 1000) { for (let i = 0; i < a.length; i++) for (let j = 0; j < i; j++) r = Math.min(r, Math.abs(a[i] - a[j])); return r; }
+  const co = new Uint8Array(2000001); for (const x of a) { if (co[x]) return 0; co[x] = 1; }
+  for (let x = 0, truoc = -Infinity; x < co.length; x++) if (co[x]) { r = Math.min(r, x - truoc); truoc = x; } return r;
+};
 const slowLesson = {
+  'chieu-cao': t => ganNhat(t.a),
+  // Hạng của mỗi bạn là số bạn phải đứng trước bạn đó.
+  'bang-xep-hang': t => { const r = []; for (const [a, x] of t.v) r[t.v.filter(([b, y]) => y > x || (y === x && b < a)).length] = a; return r.join('\n'); },
+  // Với mỗi bạn thấp nhất đội, tìm bạn cao nhất bằng mảng đếm. k quá lớn so với n nhỏ thì thử thẳng mọi cặp hai đầu.
+  'chon-doi': t => { if (t.a.length <= 1000) { let r = Infinity; for (const lo of t.a) for (const hi of t.a) if (hi >= lo && hi - lo < r && t.a.filter(x => x >= lo && x <= hi).length >= t.k) r = hi - lo; return r; }
+    const d = new Int32Array(2000002); for (const x of t.a) d[x]++; let r = Infinity; for (let lo = 1, hi = 0, c = 0; lo <= 2000000; c -= d[lo++]) { while (c < t.k && hi < 2000000) c += d[++hi]; if (c < t.k) break; r = Math.min(r, hi - lo); } return r; },
+  // Nhỏ thì thử mọi nhà. Lớn thì ghép nhà xa nhất bên trái với nhà xa nhất bên phải.
+  'diem-hen': t => { if (t.a.length <= 1000) return Math.min(...t.a.map(p => t.a.reduce((s, x) => s + Math.abs(x - p), 0))); const b = Float64Array.from(t.a).sort(); let r = 0n; for (let i = 0, j = b.length - 1; i < j;) r += BigInt(b[j--] - b[i++]); return r; },
+  // Nhỏ thì đánh dấu từng thời điểm. Lớn thì đếm số người trong phòng khi có bạn vào hoặc ra.
+  'phong-hoc': t => { if (t.v.every(x => x[1] <= 10000)) { const s = new Set(); for (const [a, b] of t.v) for (let x = a; x < b; x++) s.add(x); return s.size; } const e = t.v.flatMap(([a, b]) => [[a, 1], [b, -1]]).sort((x, y) => x[0] - y[0]); let r = 0, c = 0, truoc = 0; for (const [x, d] of e) { if (c > 0) r += x - truoc; c += d; truoc = x; } return r; },
   'tram-trau': t => trau(t),
   'tam-giac': t => { let r = 0; const a = t.a, n = a.length; for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) for (let k = 0; k < j; k++) if (2 * Math.max(a[i], a[j], a[k]) < a[i] + a[j] + a[k]) r++; return r; },
   'chia-keo': t => brute['chia-hai-phan']({ v: t.a }),

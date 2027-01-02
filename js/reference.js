@@ -18,6 +18,10 @@ const ROWS = [
   ['1 < x < 5', '1 < x && x < 5', 'C++ không hiểu so sánh nối tiếp như Python.'],
   ['len(a)', '(int)a.size()'],
   ['a.append(x)', 'a.push_back(x);'],
+  ['a.sort()', 'sort(a.begin(), a.end());'],
+  ['a.sort(reverse=True)', 'sort(a.rbegin(), a.rend());'],
+  ['a.sort(key=lambda x: -x)', 'sort(a.begin(), a.end(),\n  [](int x, int y) {\n    return x > y;\n  });', 'C++ không dùng key. Hàm so sánh trả lời câu hỏi: x có phải đứng trước y không?'],
+  ['p = (3, 5)\np[0], p[1]', 'pair<int,int> p = {3, 5};\np.first, p.second'],
   ['a[-1]', 'a[n - 1]', 'C++ không có chỉ số âm. a[-1] là truy cập ngoài mảng.']
 ];
 export function pythonTable() {

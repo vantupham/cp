@@ -29,5 +29,11 @@ export const cards = [
     ['Chọn ba vị trí khác nhau, mỗi bộ đúng một lần, thì viết vòng lặp thế nào?', 'i từ 0, j từ i + 1, k từ j + 1. Nếu cả ba đều chạy từ 0 thì mỗi bộ bị đếm 6 lần.'],
     ['Khi nào bớt được một vòng lặp?', 'Khi có điều kiện dạng "tổng bằng". Biết các biến kia thì suy ra biến cuối, rồi kiểm tra nó có nguyên và có nằm trong khoảng cho phép không.'],
     ['Dùng next_permutation mà ra thiếu trường hợp. Vì sao?', 'Vì không bắt đầu từ thứ tự nhỏ nhất. Hãy xếp tăng dần trước, rồi dùng do { ... } while (next_permutation(...)).']
+  ] },
+  { lesson: 'chieu-cao', title: 'Sắp xếp', items: [
+    ['Khi nào nên nghĩ tới việc xếp dãy trước?', 'Khi đề hỏi về cặp gần nhau nhất, số trùng nhau, số đứng giữa, hoặc các khoảng chồng lên nhau, và thứ tự ban đầu không quan trọng.'],
+    ['Vì sao xếp xong chỉ cần so hai phần tử cạnh nhau để tìm cặp gần nhất?', 'Vì nếu có phần tử đứng giữa a và c thì nó gần a không kém gì c. Cặp không cạnh nhau luôn bỏ qua được.'],
+    ['Hàm so sánh của sort trả lời câu hỏi gì? Điều gì bị cấm?', 'Nó trả lời: a có phải đứng trước b không? Khi hai phần tử ngang nhau thì phải trả về false, nên không dùng <= hoặc >=.'],
+    ['sort một dãy n phần tử tốn bao nhiêu bước? n tới bao nhiêu thì kịp?', 'Khoảng n log n bước. n = 200.000 chỉ cần khoảng 3,6 triệu bước, và n = 1 triệu vẫn kịp.']
   ] }
 ];
